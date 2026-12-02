@@ -17,6 +17,17 @@ This is a deliberate deviation from `forge.changelog`, recorded in
 The log starts on the day devkit adopted its own workflow. Everything before
 that is in the git history.
 
+## 2026-12-02
+
+### Added
+
+- **`forge_pr_list_open` lists the open pull or merge requests.** One line per
+  request, whoever opened it: number, branch, check state and title. The check
+  state is `success`, `failure`, `pending` or `none` on GitHub and GitLab
+  alike, so a skill or session that needs to see what is open no longer has to
+  call `gh` or `glab` directly. On GitLab it looks up each request's pipeline
+  on its own, so it makes one call per open request.
+
 ## 2026-11-15
 
 ### Added
