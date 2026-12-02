@@ -130,6 +130,35 @@ forge_pr_view() {
     --jq '"#\(.iid) state=\(.state) draft=\(.draft) review=\(.detailed_merge_status)\n\(.web_url)"'
 }
 
+# forge_pr_list_open -> "<number>|<branch>|<check state>|<title>", one line per
+# open merge request, whoever opened it. The check state is one of success,
+# failure, pending or none, the same words on every forge: the head pipeline's
+# status, with failed and canceled as failure, no pipeline as none, and every
+# other status - running, manual, skipped and the rest - as pending.
+# The list carries no pipeline, so each request is looked up on its own, and it
+# is read page by page until a page comes back empty.
+forge_pr_list_open() {
+  local page=1 lines iid branch title state
+  while :; do
+    lines="$(glab mr list --per-page 100 --page "${page}" --output json \
+      --jq '.[] | "\(.iid)|\(.source_branch)|\(.title)"')" || return 1
+    [ -n "${lines}" ] || return 0
+    while IFS='|' read -r iid branch title; do
+      state="$(glab mr view "${iid}" --output json \
+        --jq '.head_pipeline.status // "none"' < /dev/null)" || return 1
+      case "${state}" in
+        success|none)    ;;
+        failed|canceled) state="failure" ;;
+        *)               state="pending" ;;
+      esac
+      printf '%s|%s|%s|%s\n' "${iid}" "${branch}" "${state}" "${title}"
+    done <<EOF
+${lines}
+EOF
+    page=$((page + 1))
+  done
+}
+
 # forge_pr_body <branch or number> -> raw description
 forge_pr_body() {
   glab mr view "$1" --output json --jq .description

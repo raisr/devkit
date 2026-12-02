@@ -339,6 +339,7 @@ which is why the same skill works on GitHub and GitLab:
 . .devkit/config.sh && . .devkit/forge.sh
 forge_check                     # authenticated? which project?
 forge_issue_list_open
+forge_pr_list_open              # <number>|<branch>|<check state>|<title>
 forge_pr_view 42
 ```
 
