@@ -7,6 +7,8 @@ description: Draft a ticket in this repository's required schema, then file it o
 
 Drafts a ticket in the schema the repository requires, shows it, waits for an
 explicit yes, then files it and reports the number and the branch name to use.
+An open decision is not a ticket: it goes to the decision record instead
+(*Open decisions* below).
 
 The schema lives in the forge rules, `AGENTS.<forge>.md`, section
 `forge.issues`. Read it — this skill drives the process, that file defines the
@@ -20,13 +22,17 @@ Paths below are relative to the repository root.
 bash .claude/skills/create-issue/context.sh
 ```
 
-You get the forge and workflow mode, who a new ticket is assigned to, that the
-CLI is authenticated and against which project, which of the six type labels
-exist, the open milestones, and the open tickets so a near-duplicate can be
-spotted before filing.
+You get the forge and workflow mode, where open decisions go, who a new
+ticket is assigned to, that the CLI is authenticated and against which
+project, which of the six type labels exist, the open milestones, and the open
+tickets so a near-duplicate can be spotted before filing.
 
 Under `WORKFLOW: light` a ticket is not required. Say so once, and ask whether
 the user wants one anyway — sometimes they do, and that is fine.
+
+Before drafting, check what the ticket would build. When the answer is "nothing
+until a question is settled" — "choose …", "check whether …" — it is an open
+decision (`core.decisions`). Do not draft a ticket; go to *Open decisions*.
 
 ## 2. Draft
 
@@ -135,6 +141,43 @@ echo "scaffold the solution structure" \
 Only `feature/` and `fix/` are used, so the ticket number can be parsed back
 out of the branch name. A `chore`, `docs` or `refactor` ticket still gets a
 `feature/` branch.
+
+## Open decisions
+
+An open decision goes to the decision record `DEVKIT_DECISIONS` names, through
+the same draft, show and yes as a ticket.
+
+1. **Draft.** The title is the question it answers, ending in `?`. The body
+   says what is known, the options and what each costs — the same
+   up-front-only rule as a ticket, in English. On `discussions` the body ends
+   with the signature from `core.signature`: it is external content. A file
+   is in the repository and carries none.
+2. **Present and wait.** Show title and body, and say where it will go. Create
+   nothing on less than a clear yes.
+3. **File it** from a temporary file:
+
+   ```bash
+   . .devkit/config.sh && . .devkit/forge.sh
+   forge_decision_create "<question>?" /path/to/body.md
+   ```
+
+   It prints the discussion URL, or the path of the new file.
+4. **A file is a change to the repository.** It goes in with the request of
+   the work in which the question came up: say so, and leave it in the
+   working tree for that work's commit. On the default branch with no work
+   under way, it has nowhere to go — say that before filing and ask, rather
+   than inventing a branch for it (`core.decisions`).
+5. **Link it.** A ticket drafted in the same conversation that depends on the
+   decision links it in its *Description*: the URL, or the file path.
+
+`DECISIONS: unset` means `.devkit/config.sh` predates the decision record.
+Say so, and that `/devkit-sync` asks for the value; file nothing until it is
+set.
+
+On `discussions`, a missing `Decisions` category is reported by
+`forge_decision_create`. It is created by hand under the repository's
+*Settings* (`forge.decisions`) — say so rather than filing the question as a
+ticket after all.
 
 ## Gotchas
 

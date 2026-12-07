@@ -226,6 +226,37 @@ delete it; do not learn to ignore it.
 - Nothing else is recorded: no date, no links to the work. The milestone and
   the Git history hold that.
 
+## Decisions {#core.decisions}
+
+Work at three stages lands in three places:
+
+| Stage | Place |
+|---|---|
+| planned | the roadmap (`core.roadmap`) |
+| being built | an issue |
+| still to be decided | the decision record |
+
+- **An open decision is not an issue.** A question with nothing to build until
+  it is answered — "choose …", "check whether …" — goes to the decision record.
+  A decision found while drafting a ticket goes there too, and the ticket
+  links it.
+- **A decision record is titled as the question it answers**, and its body
+  says what is known, the options and what each costs. It holds no
+  speculation dressed as fact.
+- **Once decided, the answer is recorded where it binds** — a document in
+  `docs/`, the project `AGENTS.md` — and the work that follows from it gets an
+  issue. The record itself is closed as answered, not left open.
+- **Where the decision record lives is decided per project when it is set
+  up**, and named by `DEVKIT_DECISIONS` in `.devkit/config.sh`. The kinds a
+  forge supports are named in its own rules; `files:<dir>` works on every
+  forge.
+- **Under `files:<dir>`, one open decision is one file**, `<dir>/<slug>.md`,
+  with the question as its heading. It is a change to the repository, so it
+  goes in with the request of the work in which the question came up. A
+  question that comes up outside any work waits until there is a ticket to
+  carry it; it never gets a branch of its own. Once decided, the file is
+  deleted in the request that records the answer where it binds.
+
 ## Releasing {#core.releasing}
 
 What turns a merged default branch into something that is deployed or

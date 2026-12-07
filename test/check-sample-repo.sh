@@ -53,7 +53,7 @@ head2 "bootstrap output"
 
 # shellcheck source=/dev/null
 DEVKIT_FORGE=""; DEVKIT_STACKS=""; DEVKIT_WORKFLOW=""; DEVKIT_MAIN_BRANCH=""
-DEVKIT_COMMIT_APPROVAL=""; DEVKIT_ASSIGN_ISSUES=""
+DEVKIT_COMMIT_APPROVAL=""; DEVKIT_ASSIGN_ISSUES=""; DEVKIT_DECISIONS=""
 . "${REPO}/.devkit/config.sh"
 
 # --- the default branch (the bug this fixture exists for) --------------------
@@ -76,6 +76,9 @@ head2 "config"
 [ "${DEVKIT_ASSIGN_ISSUES}" = "no" ] \
   && pass "DEVKIT_ASSIGN_ISSUES starts on no" \
   || fail "DEVKIT_ASSIGN_ISSUES is '${DEVKIT_ASSIGN_ISSUES}', expected no"
+[ "${DEVKIT_DECISIONS}" = "discussions" ] \
+  && pass "DEVKIT_DECISIONS defaults to the forge's first kind (discussions)" \
+  || fail "DEVKIT_DECISIONS is '${DEVKIT_DECISIONS}', expected discussions"
 # Not just "a solution": the right one. The fixture plants a decoy under .vs/,
 # which is what a Windows machine really looks like and sorts first.
 assert_grep 'SLN="Sample.slnx"' .devkit/gates.sh \
@@ -412,7 +415,7 @@ fi
 head2 "adding a stack later"
 if bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${REPO}" \
      --forge "${DEVKIT_FORGE}" --stack dotnet-core --stack dotnet-legacy \
-     --workflow light > /dev/null 2>&1; then
+     --workflow light --decisions files:docs/decisions > /dev/null 2>&1; then
   stacks="$(sed -n 's/^DEVKIT_STACKS=//p' "${REPO}/.devkit/config.sh" | tr -d '"')"
   both=1
   case " ${stacks} " in *" dotnet-core "*) ;; *) both=0 ;; esac
@@ -425,6 +428,8 @@ if bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${REPO}" \
     || fail "AGENTS.dotnet-legacy.md missing after adding the stack"
   assert_grep 'DEVKIT_WORKFLOW=full' .devkit/config.sh \
     "a project decision (workflow) survives the re-run"
+  assert_grep 'DEVKIT_DECISIONS=discussions' .devkit/config.sh \
+    "a project decision (decision record) survives the re-run"
   assert_grep 'DEVKIT_COMMIT_APPROVAL' .devkit/config.sh \
     "the rest of config.sh survives the key update"
 else
@@ -650,6 +655,77 @@ if printf '%s' "${out}" | grep -qF -- "no .sln/.slnx found"; then
 else
   pass "a stack with no solution to name stays silent"
 fi
+
+# --- the decision record ----------------------------------------------------
+#
+# Which kinds a forge supports comes from its forge.sh, not from bootstrap.sh.
+# Each case bootstraps a throwaway repository and reads the key back, or
+# expects the run to refuse.
+
+head2 "the decision record"
+
+decisions_run() {   # <forge> [--decisions <value>] - prints DEVKIT_DECISIONS
+  local forge="$1" r rc=0
+  shift
+  r="$(mktemp -d)"
+  git -C "${r}" init -q -b main 2>/dev/null
+  bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${r}" --forge "${forge}" \
+    --workflow light "$@" > /dev/null 2>&1 || rc=$?
+  [ "${rc}" -ne 0 ] || sed -n 's/^DEVKIT_DECISIONS=//p' "${r}/.devkit/config.sh"
+  rm -rf "${r}"
+  return "${rc}"
+}
+
+out="$(decisions_run gitlab)" || out="refused"
+[ "${out}" = "files:docs/decisions" ] \
+  && pass "gitlab defaults to files:docs/decisions" \
+  || fail "gitlab default is '${out}', expected files:docs/decisions"
+out="$(decisions_run github --decisions files:docs/adr)" || out="refused"
+[ "${out}" = "files:docs/adr" ] \
+  && pass "--decisions files:<dir> is written as given" \
+  || fail "--decisions files:docs/adr wrote '${out}'"
+decisions_run gitlab --decisions discussions > /dev/null \
+  && fail "gitlab accepted discussions, which its forge.sh does not offer" \
+  || pass "gitlab refuses discussions"
+decisions_run github --decisions files > /dev/null \
+  && fail "files without a directory was accepted" \
+  || pass "files without a directory is refused"
+
+# The files kind is the one part of forge_decision_create that runs offline,
+# and it is the same in both adapters, so both are run against it. The
+# discussions kind needs the network and is not exercised here.
+
+decision_file_run() {   # <forge.sh> - checks one adapter's files kind
+  local adapter="$1" name r body path again
+  name="$(basename "$(dirname "${adapter}")")"
+  r="$(mktemp -d)"
+  body="${r}/body.md"
+  printf 'What is known.\n' > "${body}"
+  path="$(cd "${r}" && . "${adapter}" \
+    && DEVKIT_DECISIONS=files:docs/decisions forge_decision_create "Which database, and why?" "${body}" 2>/dev/null)"
+  [ "${path}" = "docs/decisions/which-database-and-why.md" ] \
+    && pass "${name}: files:<dir> names the file after the question" \
+    || fail "${name}: files:<dir> wrote '${path}', expected docs/decisions/which-database-and-why.md"
+  [ "$(head -1 "${r}/${path}" 2>/dev/null)" = "# Which database, and why?" ] \
+    && grep -qxF 'What is known.' "${r}/${path}" 2>/dev/null \
+    && pass "${name}: the file is headed by the question and carries the body" \
+    || fail "${name}: the decision file does not hold the question and the body"
+  again="$(cd "${r}" && . "${adapter}" \
+    && DEVKIT_DECISIONS=files:docs/decisions forge_decision_create "Which database, and why?" "${body}" 2>/dev/null)" \
+    && fail "${name}: an open decision of the same name was overwritten" \
+    || pass "${name}: an open decision of the same name is not overwritten"
+  (cd "${r}" && . "${adapter}" && DEVKIT_DECISIONS="" forge_decision_create "Q?" "${body}" > /dev/null 2>&1) \
+    && fail "${name}: an unset DEVKIT_DECISIONS was accepted" \
+    || pass "${name}: an unset DEVKIT_DECISIONS is refused"
+  rm -rf "${r}"
+}
+
+decision_file_run "${DEVKIT_ROOT}/project/forges/github/forge.sh"
+decision_file_run "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh"
+(DEVKIT_DECISIONS=discussions; . "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh" \
+  && forge_decision_create "Q?" /dev/null > /dev/null 2>&1) \
+  && fail "gitlab: forge_decision_create accepted discussions" \
+  || pass "gitlab: forge_decision_create refuses discussions"
 
 # --- a failing gate shows its whole log --------------------------------------
 

@@ -48,6 +48,9 @@ echo "UPSTREAM_DATE: $(git -C "${TMP}/devkit" log -1 --format=%cs)"
 echo "FORGE: ${DEVKIT_FORGE}"
 echo "STACKS: ${DEVKIT_STACKS}"
 echo "WORKFLOW: ${DEVKIT_WORKFLOW}"
+# A key older configs do not have. Unset is reported, not guessed: the value is
+# the project's decision, and the skill asks for it.
+echo "DECISIONS: ${DEVKIT_DECISIONS:-unset}"
 
 echo
 echo "=== packs available upstream ==="

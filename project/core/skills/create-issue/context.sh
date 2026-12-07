@@ -25,6 +25,8 @@ DEVKIT_ASSIGN_ISSUES="no"
 
 echo "FORGE: $(forge_name)"
 echo "WORKFLOW: ${DEVKIT_WORKFLOW}"
+# Older configs have no decision record; the skill says so instead of guessing.
+echo "DECISIONS: ${DEVKIT_DECISIONS:-unset}"
 if [ "${DEVKIT_ASSIGN_ISSUES}" = "yes" ] && [ -n "${DEVKIT_ASSIGNEE:-}" ]; then
   echo "ISSUE_ASSIGNEE: ${DEVKIT_ASSIGNEE}"
 else

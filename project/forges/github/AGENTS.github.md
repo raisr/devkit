@@ -8,7 +8,8 @@ Managed by [raisr/devkit](https://github.com/raisr/devkit) — change them there
 not here. Deviations go in the *Deviations* table of the project `AGENTS.md`.
 
 How much of this applies depends on `DEVKIT_WORKFLOW` in `.devkit/config.sh`:
-under `full` all of it does, under `light` only *Branches* and *Commits*.
+under `full` all of it does, under `light` only *Branches*, *Commits* and
+*Decisions*.
 
 Slugs are prefixed `forge.` rather than `github.`, and the GitLab pack uses the
 same ones — a repository that moves between forges keeps its recorded
@@ -96,6 +97,8 @@ Plus the external-system signature from `core.signature`.
 - A milestone is set when it is named while the ticket is drafted, never
   chosen on the drafter's own judgement. It is set at filing, not added later.
 - Check the open issues for a near-duplicate before filing.
+- An open decision is not filed as an issue: it goes to the decision record
+  (`forge.decisions`), and a ticket that depends on it links it.
 - Dependencies are part of filing: every ticket that must be done first is set
   as a native *blocked by* link right after the issue is created. Only the
   direct blockers, never the transitive ones. They are links, not prose in the
@@ -103,6 +106,22 @@ Plus the external-system signature from `core.signature`.
 
 The **Acceptance criteria** is the contract being fulfilled. Read it in full
 before writing code, and walk it box by box before calling the work done.
+
+## Decisions {#forge.decisions}
+
+The decision record of `core.decisions` is one of two kinds, named by
+`DEVKIT_DECISIONS` in `.devkit/config.sh`:
+
+- `discussions` — GitHub Discussions, in a category named `Decisions` of the
+  *Question / Answer* format. One open decision is one discussion, titled as
+  the question. Marking a reply as the answer marks the decision, and the
+  discussion is closed once the answer is recorded where it binds. The
+  category cannot be created through the API: it is created once by hand,
+  under the repository's *Settings*, before the first record is filed.
+- `files:<dir>` — one file per open decision in the repository, as
+  `core.decisions` describes.
+
+A ticket links a discussion by its URL and a file by its path.
 
 ## Labels {#forge.labels}
 

@@ -9,6 +9,61 @@ forge_name()      { echo "github"; }
 forge_pr_term()   { echo "pull request"; }
 forge_pr_short()  { echo "PR"; }
 
+# forge_decision_kinds -> the kinds of decision record this forge supports
+# (forge.decisions), space separated. The first is the default bootstrap.sh
+# writes into DEVKIT_DECISIONS; files takes a directory as files:<dir>.
+forge_decision_kinds() { echo "discussions files"; }
+
+# forge_decision_create <title> <body file> -> discussion URL or file path
+# Files the open decision where DEVKIT_DECISIONS says (forge.decisions). The
+# title is the question. A discussion goes into the category Decisions, which
+# has to exist: GitHub offers no API to create one.
+forge_decision_create() {
+  local ids repo_id category_id
+  case "${DEVKIT_DECISIONS:-}" in
+    files:?*) _forge_decision_file "${DEVKIT_DECISIONS#files:}" "$1" "$2" ;;
+    discussions)
+      ids="$(gh api graphql -F owner='{owner}' -F name='{repo}' -f query='
+        query($owner: String!, $name: String!) {
+          repository(owner: $owner, name: $name) {
+            id
+            discussionCategories(first: 100) { nodes { id name } }
+          }
+        }' -q '.data.repository | "\(.id) \(.discussionCategories.nodes[] | select(.name == "Decisions") | .id)"')" \
+        || return 1
+      # Without the category the query prints nothing at all.
+      [ -n "${ids}" ] || {
+        echo "no discussion category Decisions - create it under Settings (forge.decisions)" >&2
+        return 1
+      }
+      repo_id="${ids%% *}"; category_id="${ids#* }"
+      gh api graphql -f repo="${repo_id}" -f category="${category_id}" \
+        -f title="$1" -F body=@"$2" -f query='
+        mutation($repo: ID!, $category: ID!, $title: String!, $body: String!) {
+          createDiscussion(input: {repositoryId: $repo, categoryId: $category, title: $title, body: $body}) {
+            discussion { url }
+          }
+        }' -q .data.createDiscussion.discussion.url
+      ;;
+    *) echo "DEVKIT_DECISIONS is '${DEVKIT_DECISIONS:-}': expected discussions or files:<dir>" >&2; return 1 ;;
+  esac
+}
+
+# The files kind of decision record, the same on every forge: one Markdown file
+# per open decision, named after the question, headed by it. Written into the
+# working tree only - it goes in with the request of the work it came up in
+# (core.decisions). Refuses to overwrite an open decision of the same name.
+_forge_decision_file() {   # <dir> <title> <body file> -> path
+  local dir="$1" slug path
+  slug="$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//')"
+  [ -n "${slug}" ] || { echo "a decision needs a title" >&2; return 1; }
+  path="${dir%/}/${slug}.md"
+  [ ! -e "${path}" ] || { echo "${path} exists already" >&2; return 1; }
+  mkdir -p "${dir}"
+  { printf '# %s\n\n' "$2"; cat "$3"; } > "${path}"
+  echo "${path}"
+}
+
 # Is the CLI there and authenticated, and which repository does it point at?
 forge_check() {
   gh auth status >/dev/null 2>&1 || { echo "gh is not authenticated" >&2; return 1; }

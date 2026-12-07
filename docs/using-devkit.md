@@ -234,6 +234,7 @@ rule file and its `.editorconfig` block stay on disk. Delete those yourself.
 | `--stack <name>` | `dotnet-core`, `dotnet-legacy`, `markdown`; repeat for more than one, and leave it off entirely where none fits |
 | `--workflow full\|light` | default `light`; see *Daily work* |
 | `--assignee <name>` | assignee for pull or merge requests; defaults to `git config user.name` |
+| `--decisions <kind>` | where open decisions go (`core.decisions`): `discussions` or `files:<dir>`; defaults to the forge's first kind — `discussions` on GitHub, `files:docs/decisions` on GitLab |
 | `--main-branch <name>` | defaults to what `origin/HEAD` points at; only a repository without a remote falls back to the current branch |
 | `--repo <path>` | bootstrap a different repository than the current one |
 | `--dry-run` | print what would happen, write nothing |
@@ -265,7 +266,10 @@ first: which of your files would be `kept` rather than written.
    bootstrap's to maintain — change a pack by re-running bootstrap, not by
    editing them here.
    `DEVKIT_COMMIT_APPROVAL` starts on `ask`; leave it there until the commit
-   messages this repository produces have earned `auto`. Personal overrides go
+   messages this repository produces have earned `auto`. `DEVKIT_DECISIONS`
+   names the decision record. On `discussions`, create the `Decisions`
+   category in the *Question / Answer* format under the repository's
+   *Settings* before the first open decision is filed (`forge.decisions`). Personal overrides go
    in `.devkit/local.sh`, which is git-ignored and sourced afterwards.
 2. **`.devkit/gates.sh`** — confirm `SLN`, and adjust the `gate_*` functions
    to what this repository actually builds. It is a template: it is yours, and
