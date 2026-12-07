@@ -19,6 +19,31 @@ forge_pr_short()  { echo "MR"; }
 # writes into DEVKIT_DECISIONS; files takes a directory as files:<dir>.
 forge_decision_kinds() { echo "files"; }
 
+# forge_decision_create <title> <body file> -> file path
+# Files the open decision where DEVKIT_DECISIONS says (forge.decisions). The
+# title is the question. GitLab supports files:<dir> only.
+forge_decision_create() {
+  case "${DEVKIT_DECISIONS:-}" in
+    files:?*) _forge_decision_file "${DEVKIT_DECISIONS#files:}" "$1" "$2" ;;
+    *) echo "DEVKIT_DECISIONS is '${DEVKIT_DECISIONS:-}': GitLab supports files:<dir> only" >&2; return 1 ;;
+  esac
+}
+
+# The files kind of decision record, the same on every forge: one Markdown file
+# per open decision, named after the question, headed by it. Written into the
+# working tree only - it goes in with the request of the work it came up in
+# (core.decisions). Refuses to overwrite an open decision of the same name.
+_forge_decision_file() {   # <dir> <title> <body file> -> path
+  local dir="$1" slug path
+  slug="$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//')"
+  [ -n "${slug}" ] || { echo "a decision needs a title" >&2; return 1; }
+  path="${dir%/}/${slug}.md"
+  [ ! -e "${path}" ] || { echo "${path} exists already" >&2; return 1; }
+  mkdir -p "${dir}"
+  { printf '# %s\n\n' "$2"; cat "$3"; } > "${path}"
+  echo "${path}"
+}
+
 # Is the CLI there and authenticated, and which repository does it point at?
 forge_check() {
   glab auth status >/dev/null 2>&1 || { echo "glab is not authenticated" >&2; return 1; }

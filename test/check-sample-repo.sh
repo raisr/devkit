@@ -691,6 +691,42 @@ decisions_run github --decisions files > /dev/null \
   && fail "files without a directory was accepted" \
   || pass "files without a directory is refused"
 
+# The files kind is the one part of forge_decision_create that runs offline,
+# and it is the same in both adapters, so both are run against it. The
+# discussions kind needs the network and is not exercised here.
+
+decision_file_run() {   # <forge.sh> - checks one adapter's files kind
+  local adapter="$1" name r body path again
+  name="$(basename "$(dirname "${adapter}")")"
+  r="$(mktemp -d)"
+  body="${r}/body.md"
+  printf 'What is known.\n' > "${body}"
+  path="$(cd "${r}" && . "${adapter}" \
+    && DEVKIT_DECISIONS=files:docs/decisions forge_decision_create "Which database, and why?" "${body}" 2>/dev/null)"
+  [ "${path}" = "docs/decisions/which-database-and-why.md" ] \
+    && pass "${name}: files:<dir> names the file after the question" \
+    || fail "${name}: files:<dir> wrote '${path}', expected docs/decisions/which-database-and-why.md"
+  [ "$(head -1 "${r}/${path}" 2>/dev/null)" = "# Which database, and why?" ] \
+    && grep -qxF 'What is known.' "${r}/${path}" 2>/dev/null \
+    && pass "${name}: the file is headed by the question and carries the body" \
+    || fail "${name}: the decision file does not hold the question and the body"
+  again="$(cd "${r}" && . "${adapter}" \
+    && DEVKIT_DECISIONS=files:docs/decisions forge_decision_create "Which database, and why?" "${body}" 2>/dev/null)" \
+    && fail "${name}: an open decision of the same name was overwritten" \
+    || pass "${name}: an open decision of the same name is not overwritten"
+  (cd "${r}" && . "${adapter}" && DEVKIT_DECISIONS="" forge_decision_create "Q?" "${body}" > /dev/null 2>&1) \
+    && fail "${name}: an unset DEVKIT_DECISIONS was accepted" \
+    || pass "${name}: an unset DEVKIT_DECISIONS is refused"
+  rm -rf "${r}"
+}
+
+decision_file_run "${DEVKIT_ROOT}/project/forges/github/forge.sh"
+decision_file_run "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh"
+(DEVKIT_DECISIONS=discussions; . "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh" \
+  && forge_decision_create "Q?" /dev/null > /dev/null 2>&1) \
+  && fail "gitlab: forge_decision_create accepted discussions" \
+  || pass "gitlab: forge_decision_create refuses discussions"
+
 # --- a failing gate shows its whole log --------------------------------------
 
 # Each runner gets one gate that writes 20 lines and fails. The first line
