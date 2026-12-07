@@ -21,6 +21,16 @@ that is in the git history.
 
 ### Added
 
+- **`core.roadmap` says how a finished phase is marked in `ROADMAP.md`.** The
+  phase keeps its section and its criteria, and gets one line under its
+  heading: `Done: released as vX.Y.Z.` when a release finished it, added in
+  the release request that cuts the changelog, or `Done.` when none did,
+  added in a request of its own once the milestone is closed. Nothing else —
+  no date, no links. `core.releasing` names that line among what a release
+  request changes. Projects had drifted apart on this; the rule arrives with
+  the next sync. `ROADMAP.md` is a template, so the comment pointing at the
+  rule appears only in repositories bootstrapped from now on.
+
 - **A UI under `src/` may be a project that is not .NET.** `dotnet.layout` now
   covers a web app built with Node, such as React with Vite: it is recognised
   by its `package.json`, lies directly under `src/` and is named `<Name>.<Ui>`

@@ -212,6 +212,20 @@ delete it; do not learn to ignore it.
   making them.
 - Never rewrite published history.
 
+## Roadmap {#core.roadmap}
+
+`ROADMAP.md` holds the phases of a project. A finished phase stays in it:
+
+- **A finished phase keeps its section**, its criteria unchanged. It is never
+  deleted, moved or reworded.
+- **Directly under its heading it gets one line, and only one:**
+  - `Done: released as vX.Y.Z.` when a release finished it. The line is added
+    in the release request that cuts the changelog (`core.releasing`).
+  - `Done.` when no release finished it. The line is added when the phase's
+    milestone is closed, in a request of its own.
+- Nothing else is recorded: no date, no links to the work. The milestone and
+  the Git history hold that.
+
 ## Releasing {#core.releasing}
 
 What turns a merged default branch into something that is deployed or
@@ -228,7 +242,8 @@ ships (`core.release-artifacts`). The steps belong in `docs/releasing.md`.
   the repository is bumped for a release.
 - **A release starts with a release request that cuts the changelog**:
   `## [Unreleased]` becomes `## [X.Y.Z] - <date>`, and nothing else changes
-  but what has to be true once the version is out — the README, the docs. No
+  but what has to be true once the version is out — the README, the docs, and
+  the roadmap line of a phase the release finishes (`core.roadmap`). No
   change to code or behaviour goes into it. Candidates are tagged after it is
   merged, and a fix found on a candidate adds its line to that section.
 - **The workflow refuses `vX.Y.Z` without its changelog section**, before it
