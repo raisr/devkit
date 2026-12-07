@@ -12,6 +12,21 @@ namespace Architecture.Tests
     /// </summary>
     internal static class SolutionTree
     {
+        /// <summary>The project files the tests read: C#, and JavaScript for a UI that is not .NET.</summary>
+        private static readonly string[] ProjectFilePatterns = { "*.csproj", "*.esproj" };
+
+        /// <summary>The manifest that marks a project that is not .NET (<c>dotnet.layout</c>).</summary>
+        private const string NodeManifest = "package.json";
+
+        /// <summary>Directories whose content is installed or built, never written.</summary>
+        private static readonly HashSet<string> GeneratedDirectories =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "bin",
+                "obj",
+                "node_modules",
+            };
+
         /// <summary>A project directly in a reserved directory: <c>src/Shared/&lt;project&gt;</c>.</summary>
         private const int ReservedDepth = 2;
 
@@ -33,6 +48,15 @@ namespace Architecture.Tests
         internal static readonly string Source = Path.Combine(Root, "src");
 
         internal static readonly IReadOnlyList<ProjectFile> Projects = ReadProjects();
+
+        /// <summary>
+        /// The directory of every <c>package.json</c> under <c>src/</c>, relative to
+        /// <c>src/</c> with <c>/</c> as separator. <c>node_modules</c> is never
+        /// entered: it is large, and nothing in it is the repository's own.
+        /// </summary>
+        internal static readonly IReadOnlyList<string> NodeProjectDirectories = SourceFiles(NodeManifest)
+            .Select(path => RelativeTo(Source, Path.GetDirectoryName(path)))
+            .ToList();
 
         internal static IEnumerable<string> SolutionFiles(string directory, SearchOption searchOption)
         {
@@ -93,8 +117,8 @@ namespace Architecture.Tests
 
         private static List<ProjectFile> ReadProjects()
         {
-            return Directory.EnumerateFiles(Source, "*.csproj", SearchOption.AllDirectories)
-                .Where(path => !IsBuildOutput(path))
+            return ProjectFilePatterns
+                .SelectMany(SourceFiles)
                 .Select(Read)
                 .ToList();
         }
@@ -177,6 +201,32 @@ namespace Architecture.Tests
         private static string ProjectName(string include)
         {
             return Path.GetFileNameWithoutExtension(include.Replace('\\', '/'));
+        }
+
+        /// <summary>
+        /// Every file under <c>src/</c> matching <paramref name="pattern"/>, without
+        /// descending into a generated directory.
+        /// </summary>
+        private static IEnumerable<string> SourceFiles(string pattern)
+        {
+            var pending = new Stack<string>();
+            pending.Push(Source);
+            while (pending.Count > 0)
+            {
+                var directory = pending.Pop();
+                foreach (var file in Directory.EnumerateFiles(directory, pattern))
+                {
+                    yield return file;
+                }
+
+                foreach (var child in Directory.EnumerateDirectories(directory))
+                {
+                    if (!GeneratedDirectories.Contains(Path.GetFileName(child)))
+                    {
+                        pending.Push(child);
+                    }
+                }
+            }
         }
 
         private static bool IsBuildOutput(string path)

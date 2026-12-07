@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Architecture.Tests
 {
-    /// <summary>One <c>.csproj</c> under <c>src/</c>, with what it references.</summary>
+    /// <summary>One <c>.csproj</c> or <c>.esproj</c> under <c>src/</c>, with what it references.</summary>
     internal sealed class ProjectFile
     {
         /// <param name="name">The file name without its extension.</param>

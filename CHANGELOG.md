@@ -17,6 +17,21 @@ This is a deliberate deviation from `forge.changelog`, recorded in
 The log starts on the day devkit adopted its own workflow. Everything before
 that is in the git history.
 
+## 2026-12-07
+
+### Added
+
+- **A UI under `src/` may be a project that is not .NET.** `dotnet.layout` now
+  covers a web app built with Node, such as React with Vite: it is recognised
+  by its `package.json`, lies directly under `src/` and is named `<Name>.<Ui>`
+  like every other UI, and an optional `.esproj` carries the directory's name.
+  The `Architecture.Tests` templates of `dotnet-core` and `dotnet-legacy` read
+  `.esproj` files alongside `.csproj`, and a new test fails on a `package.json`
+  anywhere but inside such a UI's directory — in a stack, in a reserved
+  directory, or in a directory without the solution's name. `node_modules` is
+  never searched. The templates are not re-installed by a sync: a repository
+  that already has `Architecture.Tests` copies the changed files by hand.
+
 ## 2026-12-02
 
 ### Added
