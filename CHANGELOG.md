@@ -21,6 +21,19 @@ that is in the git history.
 
 ### Added
 
+- **Open decisions have a place of their own.** `core.decisions` splits work
+  into three places: the roadmap for what is planned, an issue for what is
+  being built, and a decision record for what still has to be decided. A
+  question with nothing to build until it is answered no longer becomes a
+  "chore: choose …" issue. `DEVKIT_DECISIONS` in `.devkit/config.sh` names the
+  record: `discussions` — a GitHub Discussions category `Decisions` in the
+  *Question / Answer* format, created once by hand — or `files:<dir>`, one
+  file per open decision, which works on GitLab too. `bootstrap.sh` takes
+  `--decisions` and defaults to the forge's first kind. `create-issue` files
+  an open decision through the new `forge_decision_create` instead of a
+  ticket. `.devkit/config.sh` is a template, so an existing repository gets no
+  value: `/devkit-sync` reports the key as missing and asks for one.
+
 - **`core.roadmap` says how a finished phase is marked in `ROADMAP.md`.** The
   phase keeps its section and its criteria, and gets one line under its
   heading: `Done: released as vX.Y.Z.` when a release finished it, added in
