@@ -79,7 +79,7 @@ Outside the stacks:
 
 | Project | Lives in | May reference |
 |---|---|---|
-| `<Name>.<Ui>` — web, MAUI, WinForms, WPF, console | `src/` directly | anything but another UI |
+| `<Name>.<Ui>` — web, MAUI, WinForms, WPF, console, or a UI that is not .NET | `src/` directly | anything but another UI |
 | `<Name>.Shared.Contracts` — optional | `src/Shared/` | nothing beyond the BCL, without exception |
 | `<Name>.Shared.<Lib>` — any other name | `src/Shared/` | Shared.Contracts, other Shared libraries, packages; no stack project |
 | `<Name>.Sdk` — at most one | `src/Sdk/` | Shared, packages; no stack project |
@@ -104,6 +104,16 @@ Outside the stacks:
 - **A UI directly under `src/` composes**: it may wire several stacks, and
   several UIs may share one stack. It is meant to be replaceable. A UI never
   references another UI; what two of them share belongs in Application.
+- **A UI directly under `src/` may be a project that is not .NET**, such as a
+  web app built with Node. It is recognised by its `package.json`, and the
+  layout binds it like any other UI: its directory lies directly under `src/`
+  and is named `<Name>.<Ui>`. A `package.json` belongs to such a UI and
+  nowhere else — not in a stack, not in a reserved directory; one deeper
+  inside the UI's own directory, such as a workspace package, is part of that
+  UI. An `.esproj` that puts it into the solution is optional and, where there
+  is one, carries the directory's name like a `.csproj`. It reaches the stacks
+  over the network, never through a project reference, so the reference graph
+  has nothing to assert for it; the tests check its name and location only.
 - **A stack reaches another stack only through its Contracts, and only from
   Infrastructure or a host.** Calling another service is I/O, so Application
   declares an interface and Infrastructure implements it with the other

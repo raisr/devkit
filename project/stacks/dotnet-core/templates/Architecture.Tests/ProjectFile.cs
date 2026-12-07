@@ -1,6 +1,6 @@
 namespace Architecture.Tests;
 
-/// <summary>One <c>.csproj</c> under <c>src/</c>, with what it references.</summary>
+/// <summary>One <c>.csproj</c> or <c>.esproj</c> under <c>src/</c>, with what it references.</summary>
 /// <param name="Name">The file name without its extension.</param>
 /// <param name="RelativeDirectory">The directory, relative to <c>src/</c>, with <c>/</c> as separator.</param>
 /// <param name="Location">What the directory makes the project.</param>

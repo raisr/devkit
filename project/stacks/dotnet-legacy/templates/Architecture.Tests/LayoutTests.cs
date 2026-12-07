@@ -8,7 +8,7 @@ namespace Architecture.Tests
 {
     /// <summary>
     /// The directory layout of <c>dotnet.layout</c>: the solution in the root, the
-    /// layers in stacks, every UI directly under <c>src/</c>, and the reserved
+    /// layers in stacks, every UI directly under <c>src/</c> - .NET or not - and the reserved
     /// directories holding only what they are reserved for.
     /// </summary>
     public sealed class LayoutTests
@@ -72,7 +72,7 @@ namespace Architecture.Tests
             {
                 var offenders = SolutionTree.Projects
                     .Where(project => project.Name != project.DirectoryName)
-                    .Select(project => $"src/{project.RelativeDirectory}/{project.Name}.csproj")
+                    .Select(project => $"src/{project.RelativeDirectory}: {project.Name}")
                     .ToList();
 
                 Assert.AreEqual(string.Empty, string.Join(Environment.NewLine, offenders));
@@ -144,6 +144,29 @@ namespace Architecture.Tests
                     .Where(project => project.IsHost && project.Name == project.NamePrefix(solution).TrimEnd('.'))
                     .Where(host => SolutionTree.Projects.Any(other => other.Stack == host.Stack && other.Name != host.Name))
                     .Select(host => host.Name)
+                    .ToList();
+
+                Assert.AreEqual(string.Empty, string.Join(Environment.NewLine, offenders));
+            }
+        }
+
+        [TestClass]
+        public sealed class Ui
+        {
+            /// <summary>
+            /// A UI that is not .NET is recognised by its <c>package.json</c>, and it
+            /// lies directly under <c>src/</c> like any other UI. One deeper inside
+            /// that UI's directory, such as a workspace package, is part of it; one
+            /// in a stack or a reserved directory fails here.
+            /// </summary>
+            [TestMethod]
+            public void Not_Built_With_DotNet_Lies_Directly_Under_Src_Named_After_The_Solution()
+            {
+                var solution = SingleSolution();
+
+                var offenders = SolutionTree.NodeProjectDirectories
+                    .Where(directory => !directory.Split('/')[0].StartsWith(solution + ".", StringComparison.Ordinal))
+                    .Select(directory => $"src/{directory}, expected src/{solution}.*")
                     .ToList();
 
                 Assert.AreEqual(string.Empty, string.Join(Environment.NewLine, offenders));

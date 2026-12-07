@@ -2,7 +2,7 @@ namespace Architecture.Tests;
 
 /// <summary>
 /// The directory layout of <c>dotnet.layout</c>: the solution in the root, the
-/// layers in stacks, every UI directly under <c>src/</c>, and the reserved
+/// layers in stacks, every UI directly under <c>src/</c> - .NET or not - and the reserved
 /// directories holding only what they are reserved for.
 /// </summary>
 public sealed class LayoutTests
@@ -67,7 +67,7 @@ public sealed class LayoutTests
         {
             var offenders = SolutionTree.Projects
                 .Where(project => project.Name != project.DirectoryName)
-                .Select(project => $"src/{project.RelativeDirectory}/{project.Name}.csproj")
+                .Select(project => $"src/{project.RelativeDirectory}: {project.Name}")
                 .ToList();
 
             Assert.Empty(offenders);
@@ -137,6 +137,28 @@ public sealed class LayoutTests
                 .Where(project => project.IsHost && project.Name == project.NamePrefix(solution).TrimEnd('.'))
                 .Where(host => SolutionTree.Projects.Any(other => other.Stack == host.Stack && other.Name != host.Name))
                 .Select(host => host.Name)
+                .ToList();
+
+            Assert.Empty(offenders);
+        }
+    }
+
+    public sealed class Ui
+    {
+        /// <summary>
+        /// A UI that is not .NET is recognised by its <c>package.json</c>, and it
+        /// lies directly under <c>src/</c> like any other UI. One deeper inside
+        /// that UI's directory, such as a workspace package, is part of it; one
+        /// in a stack or a reserved directory fails here.
+        /// </summary>
+        [Fact]
+        public void Not_Built_With_DotNet_Lies_Directly_Under_Src_Named_After_The_Solution()
+        {
+            var solution = Assert.Single(SolutionTree.SolutionNames());
+
+            var offenders = SolutionTree.NodeProjectDirectories
+                .Where(directory => !directory.Split('/')[0].StartsWith(solution + ".", StringComparison.Ordinal))
+                .Select(directory => $"src/{directory}, expected src/{solution}.*")
                 .ToList();
 
             Assert.Empty(offenders);
