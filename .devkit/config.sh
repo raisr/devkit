@@ -26,6 +26,11 @@ DEVKIT_WORKFLOW=full
 DEVKIT_MAIN_BRANCH=main
 DEVKIT_ASSIGNEE=raisr
 
+# Where open decisions are recorded (core.decisions, forge.decisions):
+#   discussions    the forge's discussions, where AGENTS.<forge>.md offers them
+#   files:<dir>    one Markdown file per open decision in <dir>
+DEVKIT_DECISIONS=discussions
+
 # no   a new issue is filed unassigned, as forge.issues prescribes
 # yes  a new issue is assigned to DEVKIT_ASSIGNEE as well
 DEVKIT_ASSIGN_ISSUES=yes
