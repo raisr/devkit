@@ -25,6 +25,12 @@ DEVKIT_WORKFLOW={{WORKFLOW}}
 DEVKIT_MAIN_BRANCH={{MAIN_BRANCH}}
 DEVKIT_ASSIGNEE={{ASSIGNEE}}
 
+# Where open decisions are recorded (core.decisions, forge.decisions):
+#   discussions    the forge's discussions, where AGENTS.<forge>.md offers them
+#   files:<dir>    one Markdown file per open decision in <dir>
+# A project decision: bootstrap.sh writes it once and never again.
+DEVKIT_DECISIONS={{DECISIONS}}
+
 # no   a new issue is filed unassigned, as forge.issues prescribes
 # yes  a new issue is assigned to DEVKIT_ASSIGNEE as well
 DEVKIT_ASSIGN_ISSUES=no

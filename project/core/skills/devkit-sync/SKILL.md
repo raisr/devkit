@@ -24,6 +24,12 @@ prints for each one the **upstream** hash and the **installed** hash. The clone
 stays on disk — the printed `CLONE:` path is where the new content is read
 from.
 
+`DECISIONS: unset` means `.devkit/config.sh` predates the decision record
+(`core.decisions`). It is a template, so sync never writes the key: put it to
+the user in step 4 as an open point, with `discussions` as the recommendation
+where the forge rules offer it and `files:docs/decisions` otherwise, and have
+them add the line by hand.
+
 Then read `devkit.lock.json` yourself. It holds the third hash, the one
 `collect.sh` cannot know: what was installed **last time**, per file, plus the
 deviations already decided and the devkit commit each was decided against.

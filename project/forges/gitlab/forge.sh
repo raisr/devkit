@@ -14,6 +14,11 @@ forge_name()      { echo "gitlab"; }
 forge_pr_term()   { echo "merge request"; }
 forge_pr_short()  { echo "MR"; }
 
+# forge_decision_kinds -> the kinds of decision record this forge supports
+# (forge.decisions), space separated. The first is the default bootstrap.sh
+# writes into DEVKIT_DECISIONS; files takes a directory as files:<dir>.
+forge_decision_kinds() { echo "files"; }
+
 # Is the CLI there and authenticated, and which repository does it point at?
 forge_check() {
   glab auth status >/dev/null 2>&1 || { echo "glab is not authenticated" >&2; return 1; }

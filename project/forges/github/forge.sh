@@ -9,6 +9,11 @@ forge_name()      { echo "github"; }
 forge_pr_term()   { echo "pull request"; }
 forge_pr_short()  { echo "PR"; }
 
+# forge_decision_kinds -> the kinds of decision record this forge supports
+# (forge.decisions), space separated. The first is the default bootstrap.sh
+# writes into DEVKIT_DECISIONS; files takes a directory as files:<dir>.
+forge_decision_kinds() { echo "discussions files"; }
+
 # Is the CLI there and authenticated, and which repository does it point at?
 forge_check() {
   gh auth status >/dev/null 2>&1 || { echo "gh is not authenticated" >&2; return 1; }

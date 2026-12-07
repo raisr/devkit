@@ -24,6 +24,7 @@ STACKS=()
 FORGE=""
 WORKFLOW="light"
 ASSIGNEE=""
+DECISIONS=""
 MAIN_BRANCH=""
 REPO=""
 DRY_RUN=0
@@ -36,6 +37,8 @@ Usage: bootstrap.sh --forge <github|gitlab> [options]
   --stack <name>       stack pack to install; repeat for more than one
   --workflow <mode>    full | light   (default: light)
   --assignee <name>    who gets assigned to a pull or merge request
+  --decisions <kind>   where open decisions go: discussions | files:<dir>
+                       (default: the forge's first kind; files:docs/decisions)
   --main-branch <name> default branch (default: what origin says, else HEAD)
   --repo <path>        repository to write into (default: the current one)
   --dry-run            print what would happen, write nothing
@@ -49,6 +52,7 @@ while [ $# -gt 0 ]; do
     --stack)       STACKS+=("$2"); shift 2 ;;
     --workflow)    WORKFLOW="$2"; shift 2 ;;
     --assignee)    ASSIGNEE="$2"; shift 2 ;;
+    --decisions)   DECISIONS="$2"; shift 2 ;;
     --main-branch) MAIN_BRANCH="$2"; shift 2 ;;
     --repo)        REPO="$2"; shift 2 ;;
     --dry-run)     DRY_RUN=1; shift ;;
@@ -65,6 +69,25 @@ for s in ${STACKS[@]+"${STACKS[@]}"}; do
   [ -d "${DEVKIT_PROJECT_DIR}/stacks/${s}" ] || die "no stack pack ${s}"
 done
 case "${WORKFLOW}" in full|light) ;; *) die "--workflow must be full or light" ;; esac
+
+# The forge pack says which kinds of decision record it supports, so this
+# script never has to know what a forge can do. Sourced in a subshell: only the
+# one answer is wanted, not the whole contract in this script's namespace.
+DECISION_KINDS="$(. "${DEVKIT_PROJECT_DIR}/forges/${FORGE}/forge.sh" && forge_decision_kinds)"
+DEFAULT_DECISIONS_DIR="docs/decisions"
+if [ -z "${DECISIONS}" ]; then
+  DECISIONS="${DECISION_KINDS%% *}"
+  [ "${DECISIONS}" = "files" ] && DECISIONS="files:${DEFAULT_DECISIONS_DIR}"
+fi
+case "${DECISIONS}" in
+  files:?*) decision_kind="files" ;;
+  files|files:) die "--decisions files needs a directory: files:<dir>" ;;
+  *) decision_kind="${DECISIONS}" ;;
+esac
+case " ${DECISION_KINDS} " in
+  *" ${decision_kind} "*) ;;
+  *) die "--decisions ${DECISIONS}: ${FORGE} supports ${DECISION_KINDS}" ;;
+esac
 
 if [ -n "${REPO}" ]; then
   REPO="$(cd "${REPO}" && git rev-parse --show-toplevel)"
@@ -145,7 +168,7 @@ substitute() {
       -e "s|{{STACKS}}|${STACKS[*]-}|g" \
       -e "s|{{WORKFLOW}}|${WORKFLOW}|g" \
       -e "s|{{MAIN_BRANCH}}|${MAIN_BRANCH}|g" \
-      -e "s|{{ASSIGNEE}}|${ASSIGNEE}|g" \
+      -e "s|{{ASSIGNEE}}|${ASSIGNEE}|g"       -e "s|{{DECISIONS}}|${DECISIONS}|g" \
       -e "s|{{SOLUTION}}|${SOLUTION}|g" \
       -e "s|{{DATE}}|${TODAY}|g" \
       -e "s|{{RULE_IMPORTS}}|${RULE_IMPORTS}|g"
@@ -317,6 +340,7 @@ echo "  repository : ${REPO}"
 echo "  forge      : ${FORGE}"
 echo "  stacks     : ${STACKS[*]-none}"
 echo "  workflow   : ${WORKFLOW}"
+echo "  decisions  : ${DECISIONS}"
 would && echo "  DRY RUN - nothing is written"
 echo
 
