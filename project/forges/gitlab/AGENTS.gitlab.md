@@ -8,7 +8,8 @@ Managed by [raisr/devkit](https://github.com/raisr/devkit) — change them there
 not here. Deviations go in the *Deviations* table of the project `AGENTS.md`.
 
 How much of this applies depends on `DEVKIT_WORKFLOW` in `.devkit/config.sh`:
-under `full` all of it does, under `light` only *Branches* and *Commits*.
+under `full` all of it does, under `light` only *Branches*, *Commits* and
+*Decisions*.
 
 Slugs are prefixed `forge.` rather than `gitlab.`, and the GitHub pack uses the
 same ones — a repository that moves between forges keeps its recorded
@@ -96,6 +97,8 @@ Plus the external-system signature from `core.signature`.
 - A milestone is set when it is named while the ticket is drafted, never
   chosen on the drafter's own judgement. It is set at filing, not added later.
 - Check the open issues for a near-duplicate before filing.
+- An open decision is not filed as an issue: it goes to the decision record
+  (`forge.decisions`), and a ticket that depends on it links it.
 - Dependencies are part of filing: every ticket that must be done first is set
   as an `is_blocked_by` issue link right after the issue is created. Only the
   direct blockers, never the transitive ones. They are links, not prose in the
@@ -107,6 +110,19 @@ before writing code, and walk it box by box before calling the work done.
 
 Issues are referenced as `#<iid>` — the project-internal number, not the global
 issue id.
+
+## Decisions {#forge.decisions}
+
+The decision record of `core.decisions` is one kind on GitLab, named by
+`DEVKIT_DECISIONS` in `.devkit/config.sh`:
+
+- `files:<dir>` — one file per open decision in the repository, as
+  `core.decisions` describes.
+
+GitLab has no discussion forum with an accepted answer, so `discussions` is
+not supported here, and `.devkit/forge.sh` refuses it.
+
+A ticket links a file by its path.
 
 ## Labels {#forge.labels}
 
