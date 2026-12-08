@@ -1,0 +1,6 @@
+# Exact versions in package.json, so an install never widens to a range
+# (node.versions).
+save-exact=true
+
+# No package runs code on install (node.install-scripts).
+ignore-scripts=true

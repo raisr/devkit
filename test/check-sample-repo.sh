@@ -747,7 +747,7 @@ assert_grep '.devkit/reports/' .gitignore ".devkit/reports/ is git-ignored"
 assert_grep '<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>' \
   src/Directory.Build.props "Directory.Build.props switches on NuGet lock files"
 
-for pack in dotnet-core dotnet-legacy; do
+for pack in dotnet-core dotnet-legacy node-tooling; do
   gates="${DEVKIT_ROOT}/project/stacks/${pack}/templates/gates.sh"
   grep -q '^GATES=".* vulnerabilities"$' "${gates}" \
     && grep -qF 'gate_vulnerabilities() { bash .devkit/scan-vulnerabilities.sh; }' "${gates}" \
@@ -785,6 +785,47 @@ ignore_case 1 ".trivyignore: a reason does not carry past a blank line" \
 ignore_case 0 ".trivyignore: a dated entry with a reason is accepted" \
   '# Not reachable.\nCVE-2026-0001 exp:2999-12-31\n'
 
+# --- a node-tooling repository ----------------------------------------------
+#
+# The fixture is a .NET repository, so the node packs are bootstrapped into a
+# throwaway repository of their own. What their gates report is asserted in
+# check-node-gates.sh; this checks what the bootstrap writes.
+
+head2 "a node-tooling repository"
+NODE_REPO="$(mktemp -d)"
+git -C "${NODE_REPO}" init -q -b main 2>/dev/null
+if bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${NODE_REPO}" \
+     --forge github --stack node-tooling --workflow light > /dev/null 2>&1; then
+  for f in AGENTS.node.md AGENTS.node-tooling.md .devkit/gates.sh \
+           .devkit/scan-vulnerabilities.sh; do
+    [ -f "${NODE_REPO}/${f}" ] && pass "node-tooling: ${f} installed" \
+      || fail "node-tooling: ${f} missing"
+  done
+  for line in '@AGENTS.node.md' '@AGENTS.node-tooling.md'; do
+    grep -qF -- "${line}" "${NODE_REPO}/AGENTS.md" \
+      && pass "node-tooling: AGENTS.md imports ${line#@}" \
+      || fail "node-tooling: AGENTS.md does not import ${line#@}"
+  done
+  for line in '# >>> devkit:shared/node >>>' 'save-exact=true' 'ignore-scripts=true'; do
+    grep -qxF -- "${line}" "${NODE_REPO}/.npmrc" \
+      && pass "node-tooling: .npmrc carries ${line}" \
+      || fail "node-tooling: .npmrc lacks ${line}"
+  done
+  sed -n '/^# >>> devkit:shared\/node >>>$/,/^# <<< devkit:shared\/node <<<$/p' \
+      "${NODE_REPO}/.gitignore" | grep -qxF 'node_modules/' \
+    && pass "node-tooling: .gitignore ignores node_modules/ inside the block" \
+    || fail "node-tooling: .gitignore has no node_modules/ in the shared/node block"
+  grep -qxF 'GATES="pins lockfile test vulnerabilities"' "${NODE_REPO}/.devkit/gates.sh" \
+    && pass "node-tooling: gates.sh runs pins, lockfile, test and vulnerabilities" \
+    || fail "node-tooling: gates.sh does not run the four gates"
+  grep -qxF 'DEVKIT_STACKS="node-tooling"' "${NODE_REPO}/.devkit/config.sh" \
+    && pass "node-tooling: DEVKIT_STACKS names the stack" \
+    || fail "node-tooling: DEVKIT_STACKS does not name node-tooling"
+else
+  fail "a bootstrap with --stack node-tooling failed outright"
+fi
+rm -rf "${NODE_REPO}"
+
 # --- a failing gate shows its whole log --------------------------------------
 
 # Each runner gets one gate that writes 20 lines and fails. The first line
@@ -792,7 +833,7 @@ ignore_case 0 ".trivyignore: a dated entry with a reason is accepted" \
 head2 "a failing gate shows its whole log"
 for runner in project/stacks/dotnet-core/templates/gates.sh \
               project/stacks/dotnet-legacy/templates/gates.sh \
-              project/stacks/markdown/templates/gates.sh \
+              project/stacks/markdown/templates/gates.sh               project/stacks/node-tooling/templates/gates.sh \
               .devkit/gates.sh; do
   probe="$(mktemp)"
   {
