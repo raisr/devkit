@@ -215,3 +215,26 @@ forge_pr_edit() {
 forge_pr_reply() {
   gh pr comment "$1" --body-file "$2"
 }
+
+# forge_dependencies_check -> one line per thing forge.dependencies needs that
+# is missing; returns 1 when anything is. Reads the settings through the API
+# and the files from the working tree, so run it from the repository root.
+# The scheduled gate run is recognised by a workflow that has a schedule:
+# trigger and calls .devkit/gates.sh.
+forge_dependencies_check() {
+  local missing=0 f found=""
+  gh api "repos/{owner}/{repo}/vulnerability-alerts" --silent > /dev/null 2>&1 \
+    || { echo "Dependabot alerts are switched off"; missing=1; }
+  [ "$(gh api "repos/{owner}/{repo}/automated-security-fixes" -q .enabled 2>/dev/null)" = "true" ] \
+    || { echo "Dependabot security updates are switched off"; missing=1; }
+  [ -f .github/dependabot.yml ] \
+    || { echo ".github/dependabot.yml is missing"; missing=1; }
+  for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+    [ -f "${f}" ] || continue
+    grep -q '^[[:space:]]*schedule:' "${f}" && grep -qF '.devkit/gates.sh' "${f}" \
+      && { found="${f}"; break; }
+  done
+  [ -n "${found}" ] \
+    || { echo "no workflow runs .devkit/gates.sh on a schedule"; missing=1; }
+  return "${missing}"
+}

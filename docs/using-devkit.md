@@ -37,6 +37,9 @@ AGENTS.local.md         personal, git-ignored               template
 .devkit/gates.sh        the build/test/format commands      template
 .devkit/scan-vulnerabilities.sh
                         Trivy over lock files and images    template
+.github/dependabot.yml  update bot (github)                 template
+renovate.json, .gitlab/renovate.gitlab-ci.yml
+                        update bot and its job (gitlab)     template
 src/Directory.Build.props                                   template
 src/stylecop.json       SA1600 settings (.NET)              managed
 .devkit/generate-third-party-notices.cs, its overrides
@@ -122,6 +125,7 @@ stacks/dotnet-core
 forges/github
   managed   AGENTS.github.md
   managed   .devkit/forge.sh
+  template  .github/dependabot.yml
 
   written   devkit.lock.json
 
@@ -285,6 +289,14 @@ first: which of your files would be `kept` rather than written.
    empty otherwise. In **`.devkit/scan-vulnerabilities.sh`**, list in `IMAGES`
    every container image the repository builds or runs; the `vulnerabilities`
    gate needs Docker.
+   For the update bot (`forge.dependencies`): on GitHub, switch on Dependabot
+   alerts and security updates under *Settings*, add an entry per ecosystem
+   to `.github/dependabot.yml`, and add a workflow that runs
+   `.devkit/gates.sh` on a schedule. On GitLab, include
+   `.gitlab/renovate.gitlab-ci.yml` from `.gitlab-ci.yml`, store a project
+   access token as the CI/CD variable `RENOVATE_TOKEN`, and create a pipeline
+   schedule. `forge_dependencies_check` from `.devkit/forge.sh` lists what is
+   still missing.
 3. **`AGENTS.md`** — fill *Overview*, *Tech stack*, *Architecture*,
    *Releasing* and *Domain terms*. Keep it prescriptive; explanation belongs in
    `docs/`.

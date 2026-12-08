@@ -140,6 +140,7 @@ project/forges/<name>/
   AGENTS.<name>.md          slugs prefixed forge. — not <name>.
   forge.sh                  every function the contract defines
   manifest.list
+  templates/…               the forge's update bot configuration
 ```
 
 The `forge.` prefix is not a mistake: a repository that moves from one forge to

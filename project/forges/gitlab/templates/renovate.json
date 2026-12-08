@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Renovate proposes dependency updates (forge.dependencies).",
+    "Project-owned: devkit-sync never overwrites this file.",
+    "config:recommended groups the packages of one monorepo; add a group per other family released together.",
+    "minimumReleaseAge is the 7-day cooldown; security updates found through OSV ignore it and the schedule.",
+    "The chore type with no scope makes the squashed title follow forge.commits."
+  ],
+  "extends": ["config:recommended"],
+  "schedule": ["* 0-5 * * 1"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "osvVulnerabilityAlerts": true,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": null,
+  "packageRules": [
+    {
+      "description": "Images in the CI configuration are pinned by digest, the tag kept for the reader.",
+      "matchManagers": ["gitlabci"],
+      "pinDigests": true
+    }
+  ]
+}

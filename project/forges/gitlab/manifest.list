@@ -3,3 +3,5 @@
 
 AGENTS.gitlab.md|AGENTS.gitlab.md|managed
 forge.sh|.devkit/forge.sh|managed
+templates/renovate.json|renovate.json|template
+templates/renovate.gitlab-ci.yml|.gitlab/renovate.gitlab-ci.yml|template

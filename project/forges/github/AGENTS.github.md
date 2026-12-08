@@ -156,6 +156,35 @@ The **Documentation** line exists for the reason the changelog one does.
 `core.docs` binds whether or not anyone asks, and a rule nobody ever has to
 answer for is a rule that quietly stops being kept.
 
+## Dependencies {#forge.dependencies}
+
+How `core.dependencies` is kept on this forge: updates are proposed, not
+remembered, and an advisory published after the last change still reaches
+the gates.
+
+- **A bot proposes updates** for every package ecosystem the repository uses,
+  CI actions and container images included, checked weekly.
+- **Version updates wait for a cooldown of 7 days** after a release, so a
+  compromised version is usually withdrawn before it is proposed. Security
+  updates are not delayed.
+- **Packages released together are grouped**, so the default branch never
+  carries mixed versions of one family.
+- **Every update uses the commit type `chore`**, so its squashed title follows
+  `forge.commits`.
+- **The gates run on a schedule** as well as on every request, so a
+  vulnerability published after the last change still turns them red.
+
+On GitHub the bot is Dependabot, with alerts and security updates switched on
+under the repository's *Settings*. `.github/dependabot.yml` arrives as a
+template with an entry for GitHub Actions, the cooldown and the `chore`
+prefix; the project adds an entry per ecosystem it uses, and a group per
+family of packages released together. A stack pack cannot add them: stack
+packs are forge-neutral.
+
+The scheduled gate run is a workflow with a `schedule:` trigger that runs
+`.devkit/gates.sh`. `forge_dependencies_check` in `.devkit/forge.sh` reports
+which of these is missing.
+
 ## Changelog {#forge.changelog}
 
 `CHANGELOG.md` follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).

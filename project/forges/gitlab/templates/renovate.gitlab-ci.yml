@@ -1,0 +1,31 @@
+# Renovate, run from this project's own pipeline (forge.dependencies).
+# Project-owned: devkit-sync never overwrites this file.
+#
+# Include it from .gitlab-ci.yml:
+#
+#   include:
+#     - local: .gitlab/renovate.gitlab-ci.yml
+#
+# It needs, once, under Settings:
+#   - a project access token with the Developer role and the scopes api and
+#     write_repository, stored as the masked, protected CI/CD variable
+#     RENOVATE_TOKEN
+#   - a pipeline schedule on the default branch. The same schedule runs the
+#     gates, which is the scheduled gate run forge.dependencies asks for.
+#     renovate.json decides when Renovate actually proposes anything, so the
+#     schedule may run more often than weekly.
+
+renovate:
+  # Pinned by digest, not by tag: a tag can be moved to a different image, a
+  # digest cannot. Renovate proposes the next version and its digest together.
+  image: renovate/renovate:45.23.2@sha256:160dba96ab1334b6834bdcb33bea918178b358633d8e127a1aa03c3872640a80
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  variables:
+    RENOVATE_PLATFORM: gitlab
+    RENOVATE_ENDPOINT: $CI_API_V4_URL
+    RENOVATE_REPOSITORIES: $CI_PROJECT_PATH
+    RENOVATE_ONBOARDING: "false"
+    RENOVATE_REQUIRE_CONFIG: required
+  script:
+    - renovate

@@ -227,3 +227,16 @@ forge_pr_edit() {
 forge_pr_reply() {
   glab mr note "$1" --message "$(cat "$2")"
 }
+
+# forge_dependencies_check -> one line per thing forge.dependencies needs that
+# is missing; returns 1 when anything is. Reads the schedules through the API
+# and the file from the working tree, so run it from the repository root.
+# glab api offers no --jq, so an active schedule is recognised in the raw JSON.
+forge_dependencies_check() {
+  local missing=0
+  [ -f renovate.json ] \
+    || { echo "renovate.json is missing"; missing=1; }
+  glab api "projects/:id/pipeline_schedules" 2>/dev/null | grep -q '"active":[[:space:]]*true' \
+    || { echo "no active pipeline schedule"; missing=1; }
+  return "${missing}"
+}
