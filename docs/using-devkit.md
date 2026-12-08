@@ -32,6 +32,8 @@ AGENTS.md               the project's own rules             template
 AGENTS.local.md         personal, git-ignored               template
 .devkit/config.sh       forge, stacks, workflow, assignee   template
 .devkit/gates.sh        the build/test/format commands      template
+.devkit/scan-vulnerabilities.sh
+                        Trivy over lock files and images    template
 src/Directory.Build.props                                   template
 src/stylecop.json       SA1600 settings (.NET)              managed
 .devkit/generate-third-party-notices.cs, its overrides
@@ -96,6 +98,7 @@ core
   template  CLAUDE.md
   template  AGENTS.md
   template  .devkit/config.sh
+  template  .devkit/scan-vulnerabilities.sh
 
 shared/dotnet
   managed   AGENTS.dotnet.md
@@ -276,7 +279,9 @@ first: which of your files would be `kept` rather than written.
    sync will never argue with your version. On `dotnet-core`, set
    `NOTICES_PROJECTS` to every project whose build the repository ships, and
    generate `THIRD-PARTY-NOTICES.md` once (`dotnet-core.notices`); leave it
-   empty otherwise.
+   empty otherwise. In **`.devkit/scan-vulnerabilities.sh`**, list in `IMAGES`
+   every container image the repository builds or runs; the `vulnerabilities`
+   gate needs Docker.
 3. **`AGENTS.md`** — fill *Overview*, *Tech stack*, *Architecture*,
    *Releasing* and *Domain terms*. Keep it prescriptive; explanation belongs in
    `docs/`.

@@ -2,7 +2,7 @@
 # The gates that must be green before a commit. Project-owned: devkit-sync
 # never overwrites this file, so adjust the commands to fit the repository.
 #
-# Usage:  bash .devkit/gates.sh [build|test|format|notices|all]
+# Usage:  bash .devkit/gates.sh [build|test|format|notices|vulnerabilities|all]
 #         (no argument means all)
 set -uo pipefail
 
@@ -54,6 +54,11 @@ gate_notices() {
   return "${rc}"
 }
 
+# Trivy over the lock files and every image listed in the script; High or
+# Critical fails (core.dependencies). Needs Docker. The lock files exist because
+# Directory.Build.props sets RestorePackagesWithLockFile.
+gate_vulnerabilities() { bash .devkit/scan-vulnerabilities.sh; }
+
 # Expectation per gate, printed when a gate fails.
 gate_expectation() {
   case "$1" in
@@ -61,12 +66,13 @@ gate_expectation() {
     test)    echo "all tests green" ;;
     format)  echo "no formatting changes needed" ;;
     notices) echo "THIRD-PARTY-NOTICES.md matches what the shipped projects publish" ;;
+    vulnerabilities) echo "no High or Critical vulnerability in the lock files or the listed images" ;;
   esac
 }
 
 # --- runner, do not edit below unless you know why ---------------------------
 
-GATES="build test format notices"
+GATES="build test format notices vulnerabilities"
 
 # A gate returns 77 when it does not apply to this repository; its last line of
 # output says why. A failing gate prints its whole log, a passing one only

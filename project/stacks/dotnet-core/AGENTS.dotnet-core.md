@@ -143,7 +143,7 @@ library, `<Name>.Shared.ServiceDefaults`, not a second project in
 
 ## Gates {#dotnet-core.gates}
 
-Four, all green before a commit, all runnable by hand:
+Five, all green before a commit, all runnable by hand:
 
 | Gate | Command | Expected |
 |---|---|---|
@@ -151,6 +151,7 @@ Four, all green before a commit, all runnable by hand:
 | test | `dotnet test <solution>` | green |
 | format | `dotnet format <solution> --verify-no-changes` | clean |
 | notices | the generator into a temporary file, diffed against `THIRD-PARTY-NOTICES.md` | no difference, or skipped |
+| vulnerabilities | `.devkit/scan-vulnerabilities.sh` — Trivy over the `packages.lock.json` files and every image the script lists | no High or Critical finding |
 
 They live in `.devkit/gates.sh`, which the project owns and adapts.
 
@@ -159,6 +160,12 @@ They live in `.devkit/gates.sh`, which the project owns and adapts.
 promotes the NuGet audit warnings, so a newly published advisory can turn the
 build red without a code change. That is intended: a known-vulnerable package
 is a reason not to commit.
+
+The `vulnerabilities` gate covers what the audit does not: the images the
+project builds and runs. It reads the lock files that
+`RestorePackagesWithLockFile` in `Directory.Build.props` makes NuGet write;
+they are committed. An exception goes in `.trivyignore`, with a reason and an
+expiry date the script enforces.
 
 `dotnet test` exits non-zero when a test project contains **no** tests. A new
 test project needs at least one real test, not a placeholder.

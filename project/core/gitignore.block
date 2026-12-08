@@ -3,3 +3,6 @@ AGENTS.local.md
 
 # Personal, per-machine devkit overrides.
 .devkit/local.sh
+
+# What .devkit/scan-vulnerabilities.sh writes on every run.
+.devkit/reports/

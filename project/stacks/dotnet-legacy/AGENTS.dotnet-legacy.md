@@ -104,6 +104,7 @@ placeholder.
 | restore | `msbuild <solution> -t:restore -p:RestorePackagesConfig=true` | packages resolved, `packages.config` included |
 | build | `msbuild <solution> -warnaserror` | 0 warnings, 0 errors |
 | test | `vstest.console.exe` once per built test assembly, with `RunConfiguration.TreatNoTestsAsError=true` | green, and no assembly without a test |
+| vulnerabilities | `.devkit/scan-vulnerabilities.sh` — Trivy over `packages.config` and every image the script lists | no High or Critical finding |
 
 They live in `.devkit/gates.sh`, which the project owns and adapts. Where the
 repository drives its build through something else, `gates.sh` calls into that

@@ -8,6 +8,9 @@
     <Version>0.1.0</Version>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- packages.lock.json per project: restores are reproducible, and the
+         vulnerabilities gate has a lock file to read (core.dependencies). -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <!-- Every production project - everything outside src/Tests/ - writes its

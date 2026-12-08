@@ -727,6 +727,64 @@ decision_file_run "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh"
   && fail "gitlab: forge_decision_create accepted discussions" \
   || pass "gitlab: forge_decision_create refuses discussions"
 
+# --- the vulnerability scan --------------------------------------------------
+
+# The scan itself needs Docker and a network, so it is not run here. What is
+# asserted is everything around it: that it is installed and wired into the
+# gates, and that check-ignore - pure awk - rejects every exception that lacks
+# a reason or an expiry date, or has outlived it.
+head2 "vulnerability scan"
+[ -f "${REPO}/.devkit/scan-vulnerabilities.sh" ] \
+  && pass ".devkit/scan-vulnerabilities.sh installed" \
+  || fail ".devkit/scan-vulnerabilities.sh missing"
+assert_grep 'TRIVY_IMAGE="aquasec/trivy:' .devkit/scan-vulnerabilities.sh \
+  "the scan runs the aquasec/trivy image"
+grep -qE '^TRIVY_IMAGE="[^"]+@sha256:[0-9a-f]{64}"$' \
+    "${REPO}/.devkit/scan-vulnerabilities.sh" 2>/dev/null \
+  && pass "the Trivy image is pinned by digest" \
+  || fail "the Trivy image is not pinned by digest"
+assert_grep '.devkit/reports/' .gitignore ".devkit/reports/ is git-ignored"
+assert_grep '<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>' \
+  src/Directory.Build.props "Directory.Build.props switches on NuGet lock files"
+
+for pack in dotnet-core dotnet-legacy; do
+  gates="${DEVKIT_ROOT}/project/stacks/${pack}/templates/gates.sh"
+  grep -q '^GATES=".* vulnerabilities"$' "${gates}" \
+    && grep -qF 'gate_vulnerabilities() { bash .devkit/scan-vulnerabilities.sh; }' "${gates}" \
+    && pass "${pack}: gates.sh runs the vulnerabilities gate" \
+    || fail "${pack}: gates.sh has no vulnerabilities gate"
+done
+grep -q 'vulnerabilities' "${DEVKIT_ROOT}/project/stacks/markdown/templates/gates.sh" \
+  && fail "markdown: gates.sh has a vulnerabilities gate" \
+  || pass "markdown: gates.sh has no vulnerabilities gate"
+
+# ignore_case <expected rc> <what> <.trivyignore content, printf format>
+ignore_case() {
+  local want="$1" what="$2" out rc
+  # shellcheck disable=SC2059
+  printf "$3" > "${REPO}/.trivyignore"
+  # The script works on the repository it is run from, so run it from there.
+  out="$(cd "${REPO}" && bash .devkit/scan-vulnerabilities.sh check-ignore 2>&1)"
+  rc=$?
+  rm -f "${REPO}/.trivyignore"
+  if { [ "${want}" -eq 0 ] && [ "${rc}" -eq 0 ]; } \
+     || { [ "${want}" -ne 0 ] && [ "${rc}" -ne 0 ]; }; then
+    pass "${what}"
+  else
+    fail "${what} (rc ${rc}): ${out}"
+  fi
+}
+ignore_case 1 ".trivyignore: an entry without exp: is rejected" \
+  '# Not reachable.\nCVE-2026-0001\n'
+ignore_case 1 ".trivyignore: an entry without a reason comment is rejected" \
+  'CVE-2026-0001 exp:2999-12-31\n'
+ignore_case 1 ".trivyignore: an entry whose date has passed is rejected" \
+  '# Not reachable.\nCVE-2026-0001 exp:2000-01-01\n'
+ignore_case 1 ".trivyignore: a reason does not carry past a blank line" \
+  '# Not reachable.\nCVE-2026-0001 exp:2999-12-31\n\nCVE-2026-0002 exp:2999-12-31\n'
+ignore_case 0 ".trivyignore: a dated entry with a reason is accepted" \
+  '# Not reachable.\nCVE-2026-0001 exp:2999-12-31\n'
+
 # --- a failing gate shows its whole log --------------------------------------
 
 # Each runner gets one gate that writes 20 lines and fails. The first line
