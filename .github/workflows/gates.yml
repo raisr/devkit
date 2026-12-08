@@ -1,0 +1,24 @@
+# Runs the gates on every pull request and once a week, so an advisory or a
+# broken tool published after the last change still turns them red
+# (forge.dependencies).
+name: gates
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by commit SHA, not by tag: a tag can be moved, a
+      # commit cannot. Dependabot proposes the next version and its SHA together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - run: bash .devkit/gates.sh

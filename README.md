@@ -82,7 +82,8 @@ checked and what the fixture cannot prove.
 ## Status
 
 In use. One project has been converted with it end to end, and this repository
-runs its own workflow.
+runs its own workflow. Its gates run on every pull request and once a week, and
+Dependabot proposes updates to the actions they run on.
 
 **devkit is its own first consumer** — of the rules and the skills, not of the
 vendoring. It does not bootstrap itself: `AGENTS.md` imports the rule documents
