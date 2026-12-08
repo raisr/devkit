@@ -118,6 +118,20 @@ special case and carries a comment where it is declared, saying why.
 
 ## Aspire {#dotnet-core.aspire}
 
+A repository that names *Web or service* (`core.release-service`) under
+*Releasing* in its `AGENTS.md` has exactly one Aspire app host and runs on it:
+
+- The app host is the source of truth for the topology. Every service,
+  database and broker the system runs with is declared there.
+- The Compose files for deployment are generated from the app host and are
+  never written by hand.
+- Local development runs through the app host. There is no hand-written
+  Compose file for development next to it.
+
+A library, a desktop application and a repository that releases nothing are
+not bound by this. A repository that deliberately does without an app host
+records a deviation (`core.deviations`).
+
 An Aspire app host lives in `src/Aspire/` as `<Name>.Aspire.AppHost`, the one
 project there. `Aspire` is therefore not a stack name (`dotnet.layout`). The
 app host may reference the hosts of the stacks and the Shared libraries, and

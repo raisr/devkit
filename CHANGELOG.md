@@ -17,6 +17,21 @@ This is a deliberate deviation from `forge.changelog`, recorded in
 The log starts on the day devkit adopted its own workflow. Everything before
 that is in the git history.
 
+## 2026-12-08
+
+### Changed
+
+- **A .NET web application or service runs on an Aspire app host.**
+  `dotnet-core.aspire` used to say only where an app host lives if a
+  repository has one. It now binds every repository that names *Web or
+  service* under *Releasing*: exactly one app host, which declares every
+  service, database and broker the system runs with; deployment Compose files
+  generated from it, never written by hand; and local development through it,
+  with no hand-written Compose file next to it. A library, a desktop
+  application and a repository that releases nothing are untouched. A
+  repository that does without an app host records a deviation against
+  `dotnet-core.aspire`. `/devkit-sync` shows the section as changed.
+
 ## 2026-12-07
 
 ### Added
