@@ -21,6 +21,20 @@ that is in the git history.
 
 ### Added
 
+- **Node packs for npm-based tooling.** `shared/node` holds what every
+  repository on Node and npm has in common: npm with a committed
+  `package-lock.json` and `npm ci` for installing; exact versions only, with
+  `save-exact=true` in `.npmrc`; no install scripts, with
+  `ignore-scripts=true`; `engines.node` naming the major version; ES modules
+  and `async`/`await`; the standard library and `node:test` first; and no
+  vendor exception on npm, so every package is approved by name. The two
+  `.npmrc` settings and `node_modules/` arrive as blocks. The first stack on
+  it, `node-tooling`, is for scripts and command-line tools: `package.json`
+  in the root, tools under `tools/` with their tests beside them, every tool
+  run through a `package.json` script, and the gates `pins`, `lockfile`,
+  `test` and `vulnerabilities`. Pick it with `--stack node-tooling`, beside
+  another stack or on its own.
+
 - **Known vulnerabilities are a gate.** The core pack installs
   `.devkit/scan-vulnerabilities.sh` as a template. It runs Trivy as a
   container, pinned by digest, over the repository's lock files and every

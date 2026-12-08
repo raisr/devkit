@@ -118,6 +118,16 @@ project/stacks/<name>/
    `check-markdown-gates.sh`, driving every gate both red and green.
 7. `bash .devkit/gates.sh`.
 
+Rules written elsewhere — a collection of agent instructions such as
+[github/awesome-copilot](https://github.com/github/awesome-copilot) — are read
+per pack, when that pack is built, and only the items that bear on it. An item
+that is adopted is read in full and rewritten in devkit's voice into the pack,
+under a slug of its own; it is never vendored as a file, linked as a live
+source or imported. Instructions for an agent steer what it does, so under
+`core.dependencies` they are untrusted like a package. The request that builds
+the pack lists every item read: adopted, with the slug it landed in, or
+rejected, with the reason.
+
 What two stack packs have in common goes into `project/shared/<name>/` instead,
 and is pulled in by a `+shared/<name>` line. A shared pack is deliberately not
 selectable with `--stack`: on its own it installs rules without the gates that

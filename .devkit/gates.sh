@@ -8,7 +8,7 @@
 # adapters still offer the same functions, and that the generated skill stubs
 # have not fallen behind their source.
 #
-# Usage:  bash .devkit/gates.sh [syntax|fixture|markdown|sync|manifest|forge|stubs|all]
+# Usage:  bash .devkit/gates.sh [syntax|fixture|markdown|node|sync|manifest|forge|stubs|all]
 #         (no argument means all)
 set -uo pipefail
 
@@ -139,11 +139,25 @@ gate_markdown() {
   return "${rc}"
 }
 
+# The node-tooling pack's pins and lockfile gates, each driven red and green in
+# a throwaway repository bootstrapped with --stack node-tooling, as the markdown
+# gates are above. It needs node and npm on this machine - the one place devkit
+# itself needs them, because a gate shipped untested is a gate nobody knows
+# works.
+gate_node() {
+  local out rc=0
+  out="$(mktemp -d)"
+  bash test/check-node-gates.sh --out "${out}" || rc=1
+  rm -rf "${out}"
+  return "${rc}"
+}
+
 gate_expectation() {
   case "$1" in
     syntax)   echo "every .sh parses, block.awk is valid awk" ;;
     fixture)  echo "the sample repo bootstraps and every assertion holds" ;;
     markdown) echo "each markdown gate reports red and green when it should" ;;
+    node)     echo "pins and lockfile of node-tooling report red and green when they should" ;;
     sync)     echo "collect.sh reports the right thing in every sync situation" ;;
     manifest) echo "every file in a pack is installed by its manifest.list" ;;
     forge)    echo "github and gitlab expose the same forge_* functions" ;;
@@ -153,7 +167,7 @@ gate_expectation() {
 
 # --- runner, do not edit below unless you know why ---------------------------
 
-GATES="syntax manifest forge stubs fixture markdown sync"
+GATES="syntax manifest forge stubs fixture markdown node sync"
 
 # A failing gate prints its whole log, a passing one only PASS.
 run_one() {

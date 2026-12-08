@@ -1,0 +1,2 @@
+# Installed packages: npm ci recreates them from package-lock.json.
+node_modules/

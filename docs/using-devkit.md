@@ -20,6 +20,7 @@ the forge adapter and the pack layout are for.
 ```
 AGENTS.core.md          rules that hold everywhere          managed
 AGENTS.dotnet.md        shared .NET rules                   managed
+AGENTS.node.md          shared Node and npm rules           managed
 AGENTS.dotnet-core.md   stack rules, one per stack          managed
 AGENTS.<forge>.md       forge conventions, github or gitlab managed
 .claude/skills/**       the five skills                     managed
@@ -27,6 +28,8 @@ AGENTS.<forge>.md       forge conventions, github or gitlab managed
 .gitattributes          line endings                        block
 .editorconfig           between devkit markers              block
 .gitignore              between devkit markers              block
+.npmrc                  exact versions, no install scripts
+                        (node)                              block
 CLAUDE.md               one line: @AGENTS.md                template
 AGENTS.md               the project's own rules             template
 AGENTS.local.md         personal, git-ignored               template
@@ -234,7 +237,7 @@ rule file and its `.editorconfig` block stay on disk. Delete those yourself.
 | Flag | |
 |---|---|
 | `--forge github\|gitlab` | required |
-| `--stack <name>` | `dotnet-core`, `dotnet-legacy`, `markdown`; repeat for more than one, and leave it off entirely where none fits |
+| `--stack <name>` | `dotnet-core`, `dotnet-legacy`, `markdown`, `node-tooling`; repeat for more than one, and leave it off entirely where none fits |
 | `--workflow full\|light` | default `light`; see *Daily work* |
 | `--assignee <name>` | assignee for pull or merge requests; defaults to `git config user.name` |
 | `--decisions <kind>` | where open decisions go (`core.decisions`): `discussions` or `files:<dir>`; defaults to the forge's first kind — `discussions` on GitHub, `files:docs/decisions` on GitLab |

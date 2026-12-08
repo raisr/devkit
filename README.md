@@ -27,9 +27,11 @@ any size without a chance of them leaking into a project repository.
 project/
   core/                  rules that hold everywhere, the skills, the templates
   shared/dotnet/         .NET rules that hold whatever the runtime
+  shared/node/           Node and npm rules that hold whatever is built on them
   stacks/dotnet-core/    net5+: compiler, style, logging, config, dotnet gates
   stacks/dotnet-legacy/  .NET Framework: MSBuild gates, C# 7.3 language rules
   stacks/markdown/       a repository whose product is prose: link and index gates
+  stacks/node-tooling/   Node scripts and command-line tools: pin and lock file gates
   forges/github/         branch, commit, issue and pull request conventions + gh adapter
   forges/gitlab/         the same, for GitLab + glab adapter
 ```
@@ -93,8 +95,8 @@ manifest entry or the forge contract has gone out of step.
 - Bootstrap, manifests and the block mechanism work, and are checked by the
   fixture in [test/](test/README.md).
 - The core, shared .NET, `dotnet-core` and GitHub rule documents are written and
-  in use. The `markdown` pack is written and its gates are asserted, but no
-  repository has been converted with it yet.
+  in use. The `markdown` and `node-tooling` packs are written and their gates
+  are asserted, but no repository has been converted with either yet.
 - Four of the five skills have run against a live project — ticket, branch,
   bootstrap, gates, commit and pull request, through `.devkit/forge.sh` rather
   than around it. `review-feature` is new and has not yet.

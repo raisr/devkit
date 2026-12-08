@@ -1,0 +1,11 @@
+# What the node-tooling stack pack puts into a repository.
+# See core/manifest.list for the format and the modes.
+#
+# A `+<pack>` line pulls another pack in first. The shared Node rules are not
+# selectable with --stack; this is how they arrive.
+
++shared/node
+
+AGENTS.node-tooling.md|AGENTS.node-tooling.md|managed
+
+templates/gates.sh|.devkit/gates.sh|template

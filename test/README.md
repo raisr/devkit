@@ -15,6 +15,7 @@ bash test/check-sample-repo.sh "$r"
 
 bash test/check-sync.sh                      # builds its own world, see below
 bash test/check-markdown-gates.sh            # so does this one
+bash test/check-node-gates.sh                # and this one; needs node and npm
 ```
 
 ## What the fixture is
@@ -135,6 +136,22 @@ file with no heading at all is a fragment — `CLAUDE.md` is one line long and
 has no H1, so a gate that demanded one would turn every freshly bootstrapped
 repository red on the day it was created. That happened, and the first
 assertion in the script is the one that caught it.
+
+## What the node check asserts
+
+`check-node-gates.sh` does for the `node-tooling` pack what the markdown check
+does for its pack: it bootstraps a throwaway repository with
+`--stack node-tooling` and drives `pins` and `lockfile` **both red and green**
+— a caret, a tilde, a tag and a Git reference rejected in each dependency
+section, an exact and a prerelease version accepted, a range in
+`peerDependencies` left alone, and a lock file that is missing or lacks a
+dependency rejected with npm's own message.
+
+It needs node and npm, the only place devkit does, and no network: no case
+installs a package. `test` runs the project's own tests and `vulnerabilities`
+needs Docker, so neither is driven here; the vulnerability script is asserted
+on its own in `check-sample-repo.sh`, and what a `--stack node-tooling`
+bootstrap writes is asserted there too.
 
 ## What it cannot prove
 

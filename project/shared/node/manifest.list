@@ -1,0 +1,9 @@
+# What the shared Node rules put into a repository.
+# See core/manifest.list for the format and the modes.
+#
+# This is not a stack pack. It cannot be picked with --stack; a Node stack pack
+# pulls it in through a `+shared/node` line in its own manifest.list.
+
+AGENTS.node.md|AGENTS.node.md|managed
+npmrc.block|.npmrc|block:devkit:shared/node
+gitignore.block|.gitignore|block:devkit:shared/node
