@@ -19,6 +19,26 @@ that is in the git history.
 
 ## 2026-12-08
 
+### Added
+
+- **Known vulnerabilities are a gate.** The core pack installs
+  `.devkit/scan-vulnerabilities.sh` as a template. It runs Trivy as a
+  container, pinned by digest, over the repository's lock files and every
+  image the project lists in `IMAGES`, and fails on High or Critical. It
+  needs Docker and nothing else, so the same check runs locally, on GitHub and
+  on every GitLab tier. Each run writes a JUnit report, which both forges show
+  on a request, and a CycloneDX SBOM per listed image to `.devkit/reports/`,
+  which the core `.gitignore` block now ignores. An exception goes in
+  `.trivyignore` inside a block that opens with a comment giving the reason,
+  and ends in `exp:YYYY-MM-DD`; an entry without either, or past its date,
+  fails the scan. The `gates.sh` templates of `dotnet-core` and
+  `dotnet-legacy` call it as the gate `vulnerabilities`; markdown's does not.
+  `dotnet-core`'s `Directory.Build.props` template sets
+  `RestorePackagesWithLockFile`, so NuGet writes the lock files Trivy reads.
+  The gates file and `Directory.Build.props` are templates: an existing
+  repository adds the gate and the property by hand, and commits the
+  `packages.lock.json` files the next restore writes.
+
 ### Changed
 
 - **External dependencies are untrusted until the maintainer approves them by

@@ -20,3 +20,4 @@ templates/ROADMAP.md|ROADMAP.md|template
 templates/docs/README.md|docs/README.md|template
 templates/docs/architecture.md|docs/architecture.md|template
 templates/config.sh|.devkit/config.sh|template
+templates/scan-vulnerabilities.sh|.devkit/scan-vulnerabilities.sh|template

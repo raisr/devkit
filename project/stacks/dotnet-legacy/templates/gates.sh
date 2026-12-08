@@ -2,7 +2,7 @@
 # The gates that must be green before a commit. Project-owned: devkit-sync
 # never overwrites this file, so adjust the commands to fit the repository.
 #
-# Usage:  bash .devkit/gates.sh [restore|build|test|all]
+# Usage:  bash .devkit/gates.sh [restore|build|test|vulnerabilities|all]
 #         (no argument means all)
 #
 # Run against one layout so far: a .NET Framework 4.8 solution created from the
@@ -74,18 +74,23 @@ gate_test() {
   return "${fail}"
 }
 
+# Trivy over packages.config and every image listed in the script; High or
+# Critical fails (core.dependencies). Needs Docker.
+gate_vulnerabilities() { bash .devkit/scan-vulnerabilities.sh; }
+
 # Expectation per gate, printed when a gate fails.
 gate_expectation() {
   case "$1" in
     restore) echo "all packages resolved" ;;
     build)   echo "0 warnings, 0 errors" ;;
     test)    echo "all tests green" ;;
+    vulnerabilities) echo "no High or Critical vulnerability in packages.config or the listed images" ;;
   esac
 }
 
 # --- runner, do not edit below unless you know why ---------------------------
 
-GATES="restore build test"
+GATES="restore build test vulnerabilities"
 
 # A failing gate prints its whole log, a passing one only PASS.
 run_one() {
