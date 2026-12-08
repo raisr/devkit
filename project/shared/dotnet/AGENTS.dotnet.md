@@ -294,8 +294,12 @@ public sealed class OrderServiceTests            // class under test
 
 ## Dependencies {#dotnet.dependencies}
 
-Check the BCL first. A NuGet package needs a reason that survives being said
-out loud. No major-version upgrade without asking.
+`core.dependencies` binds. Check the BCL first.
+
+On NuGet the vendor exception covers a package whose ID prefix is reserved for
+the account `Microsoft`: among them `Microsoft.*`, `System.*` and `Aspire.*`.
+A prefix reserved for any other owner is not covered — `OpenTelemetry.*` and
+`Npgsql` carry one too. The owner on the package page decides, not the name.
 
 Package versions belong in the project files, which cannot go stale — not in
 documentation.

@@ -168,6 +168,32 @@ user interface:
   exception, not the default.
 - No personal data in logs.
 
+## Dependencies {#core.dependencies}
+
+A package is code from a stranger that runs on the developer's machine and in
+the product. An install script, a build target shipped inside a package or a
+compromised new version runs before any review sees it.
+
+- **Every external dependency is untrusted until the maintainer has approved
+  it by name.** The request names the package, its owner, and why the
+  standard library does not cover it. Approving a plan counts only where the
+  plan names the package.
+- **The exception is the platform vendor's own packages, identified by an
+  owner the registry verifies — never by a name.** A name that merely
+  resembles the vendor's is not covered, and a verified owner that is not the
+  vendor is not the vendor. The stack pack names which owners count on its
+  registry; a registry that verifies no owners has no exception.
+- Versions are pinned exactly, with no range and no floating version, and
+  locked wherever the package manager can write a lock file.
+- Install scripts of packages do not run wherever the package manager can
+  switch them off.
+- Known vulnerabilities are checked by a gate (`core.gates`) and on a
+  schedule, not only when a dependency changes. An advisory published after
+  the last change still turns the gates red.
+- No major-version upgrade of an existing dependency without asking.
+
+How each point is done is a stack or forge concern.
+
 ## Logging {#core.logging}
 
 Code that can fail in production logs enough to diagnose the failure without
@@ -413,9 +439,6 @@ Nothing deployable — a repository of rules, documents or configuration.
 
 - **Never** run a migration, a script or a write of any kind against a
   production system.
-- No new dependency without justification — check whether the standard library
-  already covers it.
-- No major-version upgrade of an existing dependency without asking.
 - Do not touch generated files.
 
 ## Personal notes {#core.local}
