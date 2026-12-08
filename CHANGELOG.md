@@ -21,6 +21,18 @@ that is in the git history.
 
 ### Changed
 
+- **External dependencies are untrusted until the maintainer approves them by
+  name.** `core.boundaries` asked only for a justification, which let an agent
+  add a package on its own judgement. The new `core.dependencies` requires an
+  approval naming the package, its owner and why the standard library does not
+  cover it; exempts only the platform vendor's packages, identified by an
+  owner the registry verifies; and requires exact pinning, a lock file, no
+  install scripts and a vulnerability check by a gate and on a schedule. The
+  dependency lines of `core.boundaries` moved there, the major-version rule
+  unchanged. `dotnet.dependencies` now points at it and names the NuGet
+  prefixes reserved for `Microsoft`. `/devkit-sync` shows `core.dependencies`
+  as new and `core.boundaries` and `dotnet.dependencies` as changed.
+
 - **A .NET web application or service runs on an Aspire app host.**
   `dotnet-core.aspire` used to say only where an app host lives if a
   repository has one. It now binds every repository that names *Web or
