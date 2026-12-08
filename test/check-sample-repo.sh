@@ -727,6 +727,99 @@ decision_file_run "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh"
   && fail "gitlab: forge_decision_create accepted discussions" \
   || pass "gitlab: forge_decision_create refuses discussions"
 
+# --- dependency updates ------------------------------------------------------
+#
+# Each forge pack installs its own update bot as a template (forge.dependencies).
+# The fixture is bootstrapped with github; gitlab gets a throwaway repository.
+
+head2 "dependency updates"
+
+[ -f "${REPO}/.github/dependabot.yml" ] \
+  && pass "github: .github/dependabot.yml installed" \
+  || fail "github: .github/dependabot.yml missing"
+assert_grep 'default-days: 7' .github/dependabot.yml \
+  "github: dependabot.yml waits 7 days before proposing a version"
+assert_grep 'prefix: "chore"' .github/dependabot.yml \
+  "github: dependabot.yml commits as chore"
+[ ! -f "${REPO}/renovate.json" ] \
+  && pass "github: no renovate.json" \
+  || fail "github: renovate.json installed by the github forge"
+
+r="$(mktemp -d)"
+git -C "${r}" init -q -b main 2>/dev/null
+bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${r}" --forge gitlab \
+  --workflow light > /dev/null 2>&1
+[ -f "${r}/renovate.json" ] \
+  && pass "gitlab: renovate.json installed" \
+  || fail "gitlab: renovate.json missing"
+grep -qF '"minimumReleaseAge": "7 days"' "${r}/renovate.json" 2>/dev/null \
+  && pass "gitlab: renovate.json waits 7 days before proposing a version" \
+  || fail "gitlab: renovate.json has no 7-day minimumReleaseAge"
+grep -qE '^  image: renovate/renovate:[0-9.]+@sha256:[0-9a-f]{64}$' \
+    "${r}/.gitlab/renovate.gitlab-ci.yml" 2>/dev/null \
+  && pass "gitlab: the Renovate job pins its image by digest" \
+  || fail "gitlab: .gitlab/renovate.gitlab-ci.yml missing or its image not pinned by digest"
+[ ! -f "${r}/.github/dependabot.yml" ] \
+  && pass "gitlab: no .github/dependabot.yml" \
+  || fail "gitlab: .github/dependabot.yml installed by the gitlab forge"
+rm -rf "${r}"
+
+# forge_dependencies_check, offline: the CLI is replaced by a shell function,
+# which bash prefers over the binary on PATH. ok answers as an enabled
+# repository would, off as one where nothing is switched on.
+
+deps_check_run() {   # <forge.sh> <ok|off> <setup: none|complete> -> output; rc
+  local adapter="$1" answer="$2" setup="$3" r rc=0
+  r="$(mktemp -d)"
+  if [ "${setup}" = complete ]; then
+    mkdir -p "${r}/.github/workflows"
+    printf 'version: 2\n' > "${r}/.github/dependabot.yml"
+    printf '{}\n' > "${r}/renovate.json"
+    printf 'on:\n  schedule:\n    - cron: "0 4 * * 1"\njobs:\n  gates:\n    steps:\n      - run: bash .devkit/gates.sh\n' \
+      > "${r}/.github/workflows/gates.yml"
+  fi
+  (
+    cd "${r}" && . "${adapter}"
+    gh() {
+      [ "${answer}" = ok ] || return 1
+      case "$*" in *automated-security-fixes*) echo true ;; esac
+    }
+    glab() {
+      [ "${answer}" = ok ] && echo '[{"id":1,"active":true}]' || echo '[]'
+    }
+    forge_dependencies_check
+  ) || rc=$?
+  rm -rf "${r}"
+  return "${rc}"
+}
+
+for forge in github gitlab; do
+  adapter="${DEVKIT_ROOT}/project/forges/${forge}/forge.sh"
+  out="$(deps_check_run "${adapter}" ok complete)" \
+    && [ -z "${out}" ] \
+    && pass "${forge}: forge_dependencies_check passes silently when all is in place" \
+    || fail "${forge}: forge_dependencies_check failed on a complete setup: ${out}"
+  out="$(deps_check_run "${adapter}" off none)" \
+    && fail "${forge}: forge_dependencies_check passed with nothing set up" \
+    || pass "${forge}: forge_dependencies_check fails with nothing set up"
+done
+
+out="$(deps_check_run "${DEVKIT_ROOT}/project/forges/github/forge.sh" off none)"
+for line in "Dependabot alerts are switched off" \
+            "Dependabot security updates are switched off" \
+            ".github/dependabot.yml is missing" \
+            "no workflow runs .devkit/gates.sh on a schedule"; do
+  printf '%s\n' "${out}" | grep -qxF "${line}" \
+    && pass "github: reports '${line}'" \
+    || fail "github: does not report '${line}'"
+done
+out="$(deps_check_run "${DEVKIT_ROOT}/project/forges/gitlab/forge.sh" off none)"
+for line in "renovate.json is missing" "no active pipeline schedule"; do
+  printf '%s\n' "${out}" | grep -qxF "${line}" \
+    && pass "gitlab: reports '${line}'" \
+    || fail "gitlab: does not report '${line}'"
+done
+
 # --- the vulnerability scan --------------------------------------------------
 
 # The scan itself needs Docker and a network, so it is not run here. What is

@@ -159,6 +159,37 @@ answer for is a rule that quietly stops being kept.
 Do not set *delete source branch* or *squash* on the agent side — how the
 request lands is the maintainer's decision.
 
+## Dependencies {#forge.dependencies}
+
+How `core.dependencies` is kept on this forge: updates are proposed, not
+remembered, and an advisory published after the last change still reaches
+the gates.
+
+- **A bot proposes updates** for every package ecosystem the repository uses,
+  CI actions and container images included, checked weekly.
+- **Version updates wait for a cooldown of 7 days** after a release, so a
+  compromised version is usually withdrawn before it is proposed. Security
+  updates are not delayed.
+- **Packages released together are grouped**, so the default branch never
+  carries mixed versions of one family.
+- **Every update uses the commit type `chore`**, so its squashed title follows
+  `forge.commits`.
+- **The gates run on a schedule** as well as on every request, so a
+  vulnerability published after the last change still turns them red.
+
+On GitLab the bot is Renovate, run from the project's own pipeline on a
+schedule with the `renovate/renovate` image pinned by digest — no hosted app
+with write access to the repository. `renovate.json` arrives as a template
+with the cooldown, the `chore` type and digest pinning for the CI images, and
+`.gitlab/renovate.gitlab-ci.yml` with the job, which the project's
+`.gitlab-ci.yml` includes. Renovate finds the ecosystems itself; the project
+adds a group per family of packages released together where the presets do
+not cover it. A stack pack cannot add them: stack packs are forge-neutral.
+
+The scheduled gate run is a pipeline schedule, which runs the gates and the
+Renovate job together. `forge_dependencies_check` in `.devkit/forge.sh`
+reports which of these is missing.
+
 ## Changelog {#forge.changelog}
 
 `CHANGELOG.md` follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).

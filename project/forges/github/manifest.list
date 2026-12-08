@@ -3,3 +3,4 @@
 
 AGENTS.github.md|AGENTS.github.md|managed
 forge.sh|.devkit/forge.sh|managed
+templates/dependabot.yml|.github/dependabot.yml|template

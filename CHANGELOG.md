@@ -21,6 +21,19 @@ that is in the git history.
 
 ### Added
 
+- **Dependency updates are proposed on both forges.** A new rule,
+  `forge.dependencies`, in both forge packs: a bot proposes updates for every
+  ecosystem, CI actions and images included, weekly; version updates wait 7
+  days after a release so a compromised version is usually gone before it is
+  proposed, while security updates are not delayed; families released together
+  are grouped; every update is a `chore`; and the gates also run on a schedule.
+  The github pack installs `.github/dependabot.yml` as a template, the gitlab
+  pack `renovate.json` and `.gitlab/renovate.gitlab-ci.yml` — Renovate run from
+  the project's own pipeline, its image pinned by digest, with no hosted app
+  holding write access. Add your ecosystems and groups there. The new
+  `forge_dependencies_check` in `.devkit/forge.sh` lists what is still missing
+  — alerts and security updates, the configuration, the scheduled run.
+
 - **Node packs for npm-based tooling.** `shared/node` holds what every
   repository on Node and npm has in common: npm with a committed
   `package-lock.json` and `npm ci` for installing; exact versions only, with

@@ -1,0 +1,41 @@
+# Dependabot proposes dependency updates (forge.dependencies).
+# Project-owned: devkit-sync never overwrites this file. Add an entry per
+# package ecosystem the repository uses, and a group per family of packages
+# released together - a stack pack cannot, because stack packs are
+# forge-neutral.
+#
+# Every entry keeps the same three settings:
+#   schedule        weekly
+#   cooldown        7 days before a new version is proposed; security updates
+#                   ignore it and arrive at once
+#   commit-message  the chore type with no scope, so the squashed title follows
+#                   forge.commits
+#
+# Alerts and security updates are switched on under Settings, not here.
+# `forge_dependencies_check` in .devkit/forge.sh reports whether they are.
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore"
+
+  # Example for an ecosystem with a family released together:
+  #
+  # - package-ecosystem: "nuget"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   cooldown:
+  #     default-days: 7
+  #   commit-message:
+  #     prefix: "chore"
+  #   groups:
+  #     aspnetcore:
+  #       patterns:
+  #         - "Microsoft.AspNetCore.*"
