@@ -39,3 +39,8 @@ updates:
   #     aspnetcore:
   #       patterns:
   #         - "Microsoft.AspNetCore.*"
+  #   # Platform-bound packages and stateful services move their major only
+  #   # in a change of their own (core.dependencies), so the bot ignores it.
+  #   ignore:
+  #     - dependency-name: "Microsoft.AspNetCore.*"
+  #       update-types: ["version-update:semver-major"]

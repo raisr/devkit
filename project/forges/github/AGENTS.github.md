@@ -169,6 +169,10 @@ the gates.
   updates are not delayed.
 - **Packages released together are grouped**, so the default branch never
   carries mixed versions of one family.
+- **Majors of platform-bound packages and stateful services are ignored**
+  by the bot (`core.dependencies`): they arrive as a change of their own,
+  never as a proposed update. Which packages and images that covers is the
+  project's to say in the bot's configuration.
 - **Every update uses the commit type `chore`**, so its squashed title follows
   `forge.commits`.
 - **The gates run on a schedule** as well as on every request, so a
