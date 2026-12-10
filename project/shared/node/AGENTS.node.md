@@ -57,6 +57,7 @@ That is the step a compromised version uses, and it runs before any review.
   `"24"`. It is a statement of what the code is run and tested on, not a
   range of hopes.
 - A new major version of Node is a change of its own, with its own request.
+  Node is the platform in the sense of `core.dependencies`.
 
 ## Modules {#node.modules}
 

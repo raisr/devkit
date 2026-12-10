@@ -301,5 +301,11 @@ the account `Microsoft`: among them `Microsoft.*`, `System.*` and `Aspire.*`.
 A prefix reserved for any other owner is not covered — `OpenTelemetry.*` and
 `Npgsql` carry one too. The owner on the package page decides, not the name.
 
+The platform-bound packages of `core.dependencies` are the families
+`Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore*` and
+`Microsoft.Extensions.*`, and every provider bound to the EF Core major, such
+as `Npgsql.EntityFrameworkCore.*`. They follow every .NET major, STS included,
+together with the target framework and never ahead of it.
+
 Package versions belong in the project files, which cannot go stale — not in
 documentation.

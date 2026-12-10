@@ -17,6 +17,24 @@ This is a deliberate deviation from `forge.changelog`, recorded in
 The log starts on the day devkit adopted its own workflow. Everything before
 that is in the git history.
 
+## 2026-12-10
+
+### Changed
+
+- **A major-version upgrade is decided by the kind of dependency.**
+  `core.dependencies` no longer says only "without asking": tooling, CI
+  actions and everything else take a major once its request is green;
+  platform-bound packages move their major only with the platform, in a
+  change of its own; stateful services such as a database image only as a
+  planned migration with a ticket. `dotnet.dependencies` names the
+  platform-bound families (`Microsoft.AspNetCore.*`,
+  `Microsoft.EntityFrameworkCore*`, `Microsoft.Extensions.*` and providers
+  bound to EF Core), which follow every .NET major, STS included.
+  `forge.dependencies` on both forges has the bot ignore those majors, and the
+  `dependabot.yml` and `renovate.json` templates show how. Both templates are
+  project-owned, so an existing repository adds the `ignore` entries or the
+  package rule itself.
+
 ## 2026-12-08
 
 ### Added

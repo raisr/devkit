@@ -741,6 +741,8 @@ assert_grep 'default-days: 7' .github/dependabot.yml \
   "github: dependabot.yml waits 7 days before proposing a version"
 assert_grep 'prefix: "chore"' .github/dependabot.yml \
   "github: dependabot.yml commits as chore"
+assert_grep 'update-types: ["version-update:semver-major"]' .github/dependabot.yml \
+  "github: dependabot.yml shows how to ignore majors"
 [ ! -f "${REPO}/renovate.json" ] \
   && pass "github: no renovate.json" \
   || fail "github: renovate.json installed by the github forge"
@@ -755,6 +757,10 @@ bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${r}" --forge gitlab \
 grep -qF '"minimumReleaseAge": "7 days"' "${r}/renovate.json" 2>/dev/null \
   && pass "gitlab: renovate.json waits 7 days before proposing a version" \
   || fail "gitlab: renovate.json has no 7-day minimumReleaseAge"
+grep -qF '"matchUpdateTypes": ["major"]' "${r}/renovate.json" 2>/dev/null \
+  && grep -qF '"enabled": false' "${r}/renovate.json" 2>/dev/null \
+  && pass "gitlab: renovate.json has a rule that disables majors" \
+  || fail "gitlab: renovate.json has no rule that disables majors"
 grep -qE '^  image: renovate/renovate:[0-9.]+@sha256:[0-9a-f]{64}$' \
     "${r}/.gitlab/renovate.gitlab-ci.yml" 2>/dev/null \
   && pass "gitlab: the Renovate job pins its image by digest" \

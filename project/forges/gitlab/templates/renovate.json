@@ -20,6 +20,12 @@
       "description": "Images in the CI configuration are pinned by digest, the tag kept for the reader.",
       "matchManagers": ["gitlabci"],
       "pinDigests": true
+    },
+    {
+      "description": "Platform-bound packages and stateful services move their major only in a change of their own (core.dependencies). Replace the placeholder with their names.",
+      "matchPackageNames": ["<stateful-image>"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }

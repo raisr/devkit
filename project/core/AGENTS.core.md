@@ -190,7 +190,20 @@ compromised new version runs before any review sees it.
 - Known vulnerabilities are checked by a gate (`core.gates`) and on a
   schedule, not only when a dependency changes. An advisory published after
   the last change still turns the gates red.
-- No major-version upgrade of an existing dependency without asking.
+- **A major-version upgrade is decided by the kind of dependency**, not
+  case by case:
+  - *Tooling and CI* — CI actions, packages used only to build, test or
+    check: a major is taken once its request is green. The gates are the
+    test.
+  - *Platform-bound* — packages released together with the platform they run
+    on: a major moves only together with the platform, in a change of its
+    own, to every new platform major. The update bot ignores their majors.
+  - *Stateful services* — a database image and anything else whose data a
+    new major has to migrate: a major only as a planned migration with a
+    ticket of its own, when the running major has less than a year of
+    support left or a needed feature requires it. The update bot ignores
+    their majors.
+  - *Everything else* — as tooling: taken once its request is green.
 
 How each point is done is a stack or forge concern.
 
