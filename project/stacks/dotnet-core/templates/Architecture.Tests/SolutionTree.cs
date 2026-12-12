@@ -77,6 +77,17 @@ internal static class SolutionTree
     }
 
     /// <summary>
+    /// The solution file in the repository root named <paramref name="name"/>:
+    /// the <c>.slnx</c> where there is one, since a <c>.sln</c> next to it is
+    /// the older copy of the same solution.
+    /// </summary>
+    internal static SolutionFile RootSolution(string name)
+    {
+        var slnx = Path.Combine(Root, name + ".slnx");
+        return SolutionFile.Read(File.Exists(slnx) ? slnx : Path.Combine(Root, name + ".sln"));
+    }
+
+    /// <summary>
     /// Walks up from the test assembly to the directory holding <c>.git</c>. Not
     /// to the first solution file: one that wrongly sits in <c>src/</c> would be
     /// mistaken for the root, and the layout test could never see it.

@@ -43,6 +43,17 @@ that is in the git history.
   next edit of the document that states it. Nothing is required
   retroactively; name your own examples of ADR-worthy decisions in
   `AGENTS.md`.
+- **`Architecture.Tests` checks the solution folders.** `dotnet.layout` now
+  says what "mirror the directories under `src/`" means: a project sits in
+  the folder named after the directories between `src/` and its project
+  directory, `src/` itself has no folder, a UI directly under `src/` sits at
+  the solution root, and no other folder exists — a `/Solution Items/` folder
+  included. Two new tests assert it against the root `.slnx` or `.sln`. The
+  tests are templates, so `/devkit-sync` does not bring them in: copy
+  `SolutionFile.cs`, and the changes to `SolutionTree.cs` and
+  `LayoutTests.cs`, from your stack pack's `templates/Architecture.Tests/`;
+  on `dotnet-legacy` add `<Compile Include="SolutionFile.cs" />` to the
+  project file as well.
 
 ## 2026-12-10
 

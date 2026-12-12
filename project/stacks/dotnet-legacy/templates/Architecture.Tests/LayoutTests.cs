@@ -36,6 +36,52 @@ namespace Architecture.Tests
 
                 Assert.AreEqual(string.Empty, string.Join(Environment.NewLine, underSource));
             }
+
+            /// <summary>
+            /// <c>src/</c> itself has no folder: <c>src/Core/X/</c> belongs in
+            /// <c>/Core/</c>, not <c>/src/Core/</c>, and a UI directly under
+            /// <c>src/</c> sits at the solution root.
+            /// </summary>
+            [TestMethod]
+            public void Places_Every_Project_In_The_Folder_Named_After_Its_Directories()
+            {
+                var solution = SolutionTree.RootSolution(SingleSolution());
+
+                var offenders = solution.Projects
+                    .Where(project => project.ExpectedFolder != null && project.Folder != project.ExpectedFolder)
+                    .Select(project => $"{Path.GetFileNameWithoutExtension(project.Path)} in {Shown(project.Folder)}, expected {Shown(project.ExpectedFolder)}")
+                    .ToList();
+
+                Assert.AreEqual(string.Empty, string.Join(Environment.NewLine, offenders));
+            }
+
+            /// <summary>
+            /// A folder is allowed where a project needs it or one of the folders
+            /// below it: <c>/Modules/</c> above <c>/Modules/Echo/</c>.
+            /// </summary>
+            [TestMethod]
+            public void Has_No_Folder_That_Is_Not_A_Directory_Under_Src()
+            {
+                var solution = SolutionTree.RootSolution(SingleSolution());
+
+                var needed = new HashSet<string>(
+                    solution.Projects
+                        .Select(project => project.ExpectedFolder)
+                        .Where(folder => folder != null)
+                        .SelectMany(SolutionFile.FolderAndParents),
+                    StringComparer.Ordinal);
+
+                var offenders = solution.Folders
+                    .Where(folder => !needed.Contains(folder))
+                    .ToList();
+
+                Assert.AreEqual(string.Empty, string.Join(Environment.NewLine, offenders));
+            }
+
+            private static string Shown(string folder)
+            {
+                return folder.Length == 0 ? "the solution root" : folder;
+            }
         }
 
         [TestClass]

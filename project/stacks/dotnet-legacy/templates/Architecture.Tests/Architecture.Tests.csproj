@@ -61,6 +61,7 @@
     <Compile Include="ProjectLocation.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ReferenceTests.cs" />
+    <Compile Include="SolutionFile.cs" />
     <Compile Include="SolutionTree.cs" />
   </ItemGroup>
   <ItemGroup>

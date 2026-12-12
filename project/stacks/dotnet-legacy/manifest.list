@@ -18,4 +18,5 @@ templates/Architecture.Tests/LayoutTests.cs|src/Tests/Architecture.Tests/LayoutT
 templates/Architecture.Tests/ProjectFile.cs|src/Tests/Architecture.Tests/ProjectFile.cs|template
 templates/Architecture.Tests/ProjectLocation.cs|src/Tests/Architecture.Tests/ProjectLocation.cs|template
 templates/Architecture.Tests/ReferenceTests.cs|src/Tests/Architecture.Tests/ReferenceTests.cs|template
+templates/Architecture.Tests/SolutionFile.cs|src/Tests/Architecture.Tests/SolutionFile.cs|template
 templates/Architecture.Tests/SolutionTree.cs|src/Tests/Architecture.Tests/SolutionTree.cs|template

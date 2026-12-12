@@ -87,7 +87,7 @@ assert_grep 'SLN="Sample.slnx"' .devkit/gates.sh \
 # The architecture tests arrive with dotnet-core, at the fixed path
 # dotnet.layout names - bootstrap cannot know the solution's name.
 for f in Architecture.Tests.csproj DomainExceptions.cs LayoutTests.cs \
-         ProjectFile.cs ProjectLocation.cs ReferenceTests.cs SolutionTree.cs; do
+         ProjectFile.cs ProjectLocation.cs ReferenceTests.cs SolutionFile.cs SolutionTree.cs; do
   [ -f "${REPO}/src/Tests/Architecture.Tests/${f}" ] \
     && pass "src/Tests/Architecture.Tests/${f} installed" \
     || fail "src/Tests/Architecture.Tests/${f} missing"
