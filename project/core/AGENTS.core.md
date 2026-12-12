@@ -267,13 +267,15 @@ delete it; do not learn to ignore it.
 
 ## Decisions {#core.decisions}
 
-Work at three stages lands in three places:
+Work at three stages lands in three places, and a decision once answered in a
+fourth:
 
 | Stage | Place |
 |---|---|
 | planned | the roadmap (`core.roadmap`) |
 | being built | an issue |
 | still to be decided | the decision record |
+| decided | an architecture decision record (ADR), where one is required |
 
 - **An open decision is not an issue.** A question with nothing to build until
   it is answered — "choose …", "check whether …" — goes to the decision record.
@@ -284,7 +286,9 @@ Work at three stages lands in three places:
   speculation dressed as fact.
 - **Once decided, the answer is recorded where it binds** — a document in
   `docs/`, the project `AGENTS.md` — and the work that follows from it gets an
-  issue. The record itself is closed as answered, not left open.
+  issue. Where an ADR is required (*Architecture decision records* below),
+  the answer becomes one, and the binding short form links it. The record
+  itself is closed as answered, not left open.
 - **Where the decision record lives is decided per project when it is set
   up**, and named by `DEVKIT_DECISIONS` in `.devkit/config.sh`. The kinds a
   forge supports are named in its own rules; `files:<dir>` works on every
@@ -295,6 +299,52 @@ Work at three stages lands in three places:
   question that comes up outside any work waits until there is a ticket to
   carry it; it never gets a branch of its own. Once decided, the file is
   deleted in the request that records the answer where it binds.
+
+### Architecture decision records {#core.adr}
+
+An ADR keeps what the binding short form leaves out: when a decision was
+taken, what forced it, and what it gives up.
+
+- **An ADR is required** when a decision is hard to reverse or crosses a
+  boundary: a public API or contract, the data model, a new infrastructure
+  component or external service, a security mechanism, hosting, the licence
+  or the distribution model. **No ADR** for anything else — a library inside
+  one project, naming, internal structure — which is decided in the request.
+  A project names its own examples in its `AGENTS.md`.
+- **One decision is one file**, `docs/architecture/adr/NNNN-<slug>.md`,
+  numbered from `0001`, the slug being the lowercased decision,
+  words joined by `-`. It follows the template below.
+- **`docs/architecture/adr/README.md` is the index**: a table of ADR,
+  decision and status, one row per ADR, and the template. It is created with
+  the first ADR, never empty, and `docs/README.md` lists it like any other
+  directory under `docs/`.
+- **An accepted ADR is never edited** apart from its status line. A changed
+  decision is a new ADR that supersedes the old one, and the old one's status
+  becomes `Superseded by ADR-NNNN`, in the same request.
+- **The binding short form stays where it binds** — the project `AGENTS.md`
+  or a document in `docs/` — and links its ADR. An ADR explains a rule; it
+  does not replace it.
+- An ADR goes in with the request that records the answer, like the rest of
+  the change.
+
+```markdown
+# ADR-NNNN: <decision in a few words>
+
+- Status: Proposed | Accepted | Superseded by ADR-NNNN
+- Date: YYYY-MM-DD
+
+## Context
+
+What forces the decision. Facts, not opinions.
+
+## Decision
+
+What we do. One paragraph or a short list.
+
+## Consequences
+
+What becomes easier, what becomes harder, what we give up.
+```
 
 ## Releasing {#core.releasing}
 

@@ -279,7 +279,11 @@ first: which of your files would be `kept` rather than written.
    messages this repository produces have earned `auto`. `DEVKIT_DECISIONS`
    names the decision record. On `discussions`, create the `Decisions`
    category in the *Question / Answer* format under the repository's
-   *Settings* before the first open decision is filed (`forge.decisions`). Personal overrides go
+   *Settings* before the first open decision is filed (`forge.decisions`).
+   Once answered, a decision that is hard to reverse or crosses a boundary
+   becomes an architecture decision record under `docs/architecture/adr/`
+   (`core.adr`); name your project's own examples of such decisions in
+   `AGENTS.md`. Personal overrides go
    in `.devkit/local.sh`, which is git-ignored and sourced afterwards.
 2. **`.devkit/gates.sh`** — confirm `SLN`, and adjust the `gate_*` functions
    to what this repository actually builds. It is a template: it is yours, and
