@@ -2,8 +2,9 @@
 # The gates that must be green before a commit. Project-owned: devkit-sync
 # never overwrites this file, so adjust the commands to fit the repository.
 #
-# Usage:  bash .devkit/gates.sh [restore|build|test|vulnerabilities|all]
-#         (no argument means all)
+# Usage:  bash .devkit/gates.sh [<gate>...|all]
+#         gates: restore build test vulnerabilities
+#         (no argument means all; several gates run in the order given)
 #
 # Run against one layout so far: a .NET Framework 4.8 solution created from the
 # Visual Studio templates, built with MSBuild and VSTest from Visual Studio 2026
@@ -108,13 +109,27 @@ run_one() {
   return 1
 }
 
+# No name, or `all` on its own, runs every gate; otherwise each named gate runs
+# in the order given. Every name is checked first, so a typo fails before any
+# gate has run rather than after the ones before it.
 main() {
-  local want="${1:-all}" fail=0
-  if [ "${want}" != "all" ]; then
-    run_one "${want}"
-    exit $?
+  local fail=0 g want
+  if [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = "all" ]; }; then
+    want="${GATES}"
+  else
+    want="$*"
   fi
-  for g in ${GATES}; do
+  for g in ${want}; do
+    case " ${GATES} " in
+      *" ${g} "*) ;;
+      *)
+        echo "unknown gate: ${g}"
+        echo "gates: ${GATES} - or all on its own"
+        exit 2
+        ;;
+    esac
+  done
+  for g in ${want}; do
     run_one "${g}" || fail=1
     echo
   done

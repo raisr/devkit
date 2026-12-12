@@ -137,6 +137,13 @@ has no H1, so a gate that demanded one would turn every freshly bootstrapped
 repository red on the day it was created. That happened, and the first
 assertion in the script is the one that caught it.
 
+The same repository drives the runner itself: three gates named on one command
+line each run and end in `GATES: all green`, a failing one among them still
+lets the others run and exits 1, and an unknown name is refused before any gate
+runs. The runner's `main()` is the same in every stack template and in
+devkit's own `.devkit/gates.sh`, and `check-sample-repo.sh` asserts that it
+stays so — which is what lets this one pack stand for all of them.
+
 ## What the node check asserts
 
 `check-node-gates.sh` does for the `node-tooling` pack what the markdown check

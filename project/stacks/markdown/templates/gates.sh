@@ -2,8 +2,9 @@
 # The gates that must be green before a commit. Project-owned: devkit-sync
 # never overwrites this file, so adjust the commands to fit the repository.
 #
-# Usage:  bash .devkit/gates.sh [links|index|headings|all]
-#         (no argument means all)
+# Usage:  bash .devkit/gates.sh [<gate>...|all]
+#         gates: links index headings
+#         (no argument means all; several gates run in the order given)
 #
 # Nothing here needs a toolchain. A documentation repository is cloned by
 # people who do not have one installed, and a gate they cannot run is a gate
@@ -219,13 +220,27 @@ run_one() {
   return 1
 }
 
+# No name, or `all` on its own, runs every gate; otherwise each named gate runs
+# in the order given. Every name is checked first, so a typo fails before any
+# gate has run rather than after the ones before it.
 main() {
-  local want="${1:-all}" fail=0 g
-  if [ "${want}" != "all" ]; then
-    run_one "${want}"
-    exit $?
+  local fail=0 g want
+  if [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = "all" ]; }; then
+    want="${GATES}"
+  else
+    want="$*"
   fi
-  for g in ${GATES}; do
+  for g in ${want}; do
+    case " ${GATES} " in
+      *" ${g} "*) ;;
+      *)
+        echo "unknown gate: ${g}"
+        echo "gates: ${GATES} - or all on its own"
+        exit 2
+        ;;
+    esac
+  done
+  for g in ${want}; do
     run_one "${g}" || fail=1
     echo
   done
