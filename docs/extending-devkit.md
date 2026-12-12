@@ -12,8 +12,9 @@ stale.
 ## The gates
 
 ```bash
-bash .devkit/gates.sh              # all six
+bash .devkit/gates.sh              # all eight
 bash .devkit/gates.sh manifest     # one of them
+bash .devkit/gates.sh syntax forge # several, in the order given
 ```
 
 They run before a commit, not after it and not in CI only
@@ -26,6 +27,8 @@ They run before a commit, not after it and not in CI only
 | `forge` | both forge adapters expose the same `forge_*` function names |
 | `stubs` | `.claude/skills` still matches `project/core/skills` |
 | `fixture` | the sample repository bootstraps and every assertion holds |
+| `markdown` | each gate of the `markdown` pack reports red and green when it should, and so does the shared runner |
+| `node` | the `pins` and `lockfile` gates of `node-tooling` report red and green when they should |
 | `sync` | `collect.sh` reports the right thing in every situation `/devkit-sync` has to judge |
 
 `fixture` builds a repository from scratch and runs `bootstrap.sh` against it

@@ -235,6 +235,49 @@ assert_green headings \
   "hashes inside a fenced code block are not headings"
 reset_repo
 
+head2 "several gates on one command line"
+
+# run_gates <gate...> - the exit code of the runner, its output in REPORT
+run_gates() {
+  ( cd "${REPO}" && bash .devkit/gates.sh "$@" ) > "${REPORT}" 2>&1
+}
+
+run_gates links index headings
+rc=$?
+if [ "${rc}" -eq 0 ] \
+   && [ "$(grep -cE '^=== (links|index|headings) ===$' "${REPORT}")" -eq 3 ] \
+   && grep -qx 'GATES: all green' "${REPORT}"; then
+  pass "three named gates each run, and the summary says all green"
+else
+  fail "three named gates did not each run green (exit ${rc})"
+  sed 's/^/        /' "${REPORT}"
+fi
+
+printf '\nA [dead link](nowhere.md).\n' >> "${REPO}/docs/one.md"
+run_gates links index headings
+rc=$?
+if [ "${rc}" -eq 1 ] \
+   && [ "$(grep -cE '^=== (links|index|headings) ===$' "${REPORT}")" -eq 3 ] \
+   && grep -qx 'GATES: not ready' "${REPORT}"; then
+  pass "a failing gate among several still runs the rest, and exits 1"
+else
+  fail "a failing gate among several did not run the rest with exit 1 (exit ${rc})"
+  sed 's/^/        /' "${REPORT}"
+fi
+reset_repo
+
+run_gates links nosuchgate
+rc=$?
+if [ "${rc}" -ne 0 ] \
+   && ! grep -q '^=== links ===$' "${REPORT}" \
+   && grep -qF 'unknown gate: nosuchgate' "${REPORT}" \
+   && grep -qF 'gates: links index headings' "${REPORT}"; then
+  pass "an unknown name fails before any gate runs, naming the valid gates"
+else
+  fail "an unknown name was not refused up front (exit ${rc})"
+  sed 's/^/        /' "${REPORT}"
+fi
+
 # ============================================================================
 
 printf '\n'

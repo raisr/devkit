@@ -19,6 +19,18 @@ that is in the git history.
 
 ## 2026-12-12
 
+### Changed
+
+- **`gates.sh` runs every gate named on the command line.** The runner used
+  to read only its first argument, so `bash .devkit/gates.sh links index
+  headings` ran `links` and silently ignored the rest — a check that looked
+  like three gates and was one. It now runs each named gate in the order
+  given, ends with the same summary line as a full run, and refuses an
+  unknown name before any gate runs. A single named gate now prints the
+  summary line too. `gates.sh` is a template, so `/devkit-sync` does not
+  bring this into a repository that already has one: copy `main()` from your
+  stack pack's `templates/gates.sh` over your own.
+
 ### Added
 
 - **An answered decision that is hard to reverse becomes an ADR.**

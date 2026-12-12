@@ -857,6 +857,17 @@ grep -q 'vulnerabilities' "${DEVKIT_ROOT}/project/stacks/markdown/templates/gate
   && fail "markdown: gates.sh has a vulnerabilities gate" \
   || pass "markdown: gates.sh has no vulnerabilities gate"
 
+# check-markdown-gates.sh drives the runner's main() through the markdown pack.
+# It stands for every copy only while the copies are the same.
+runner_main() { sed -n '/^main() {$/,/^}$/p' "$1"; }
+ref_main="$(runner_main "${DEVKIT_ROOT}/project/stacks/markdown/templates/gates.sh")"
+for gates in "${DEVKIT_ROOT}"/project/stacks/*/templates/gates.sh "${DEVKIT_ROOT}/.devkit/gates.sh"; do
+  name="${gates#"${DEVKIT_ROOT}/"}"
+  [ -n "${ref_main}" ] && [ "$(runner_main "${gates}")" = "${ref_main}" ] \
+    && pass "${name}: main() is the shared runner" \
+    || fail "${name}: main() differs from the markdown pack's runner"
+done
+
 # ignore_case <expected rc> <what> <.trivyignore content, printf format>
 ignore_case() {
   local want="$1" what="$2" out rc
@@ -944,7 +955,9 @@ gate_probe() {
 }
 gate_expectation() { echo "the probe passes"; }
 EOF
-    sed -n '/^# --- runner/,$p' "${DEVKIT_ROOT}/${runner}"
+    # The runner refuses a name that is not in GATES, so the probe joins it.
+    sed -n '/^# --- runner/,$p' "${DEVKIT_ROOT}/${runner}" \
+      | sed 's/^GATES=.*/GATES="probe"/'
   } > "${probe}"
   probe_out="$(bash "${probe}" probe 2>&1)"
   probe_rc=$?
