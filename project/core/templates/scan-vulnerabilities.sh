@@ -50,12 +50,26 @@ host_path() {
 # Trivy in its container, with the repository at /src and the vulnerability
 # database in a named volume, so it is downloaded once and not on every run.
 # MSYS_NO_PATHCONV keeps Git Bash from rewriting the container paths.
+#
+# .git is hidden behind an empty tmpfs. Seeing a Git repository, `trivy fs`
+# reads the status of every file in the worktree for a cache key - across the
+# Docker Desktop mount on Windows, node_modules and bin/obj included, for over
+# a minute - and a working tree with changes gets a random key anyway. In a
+# worktree .git is a file pointing at a host path the container cannot reach,
+# so there is nothing to hide.
+#
+# The version check and the telemetry are off, so no gate run reports to the
+# vendor.
 trivy() {
-  local -a socket=()
+  local -a socket=() hide_git=()
   [ "${#IMAGES[@]}" -gt 0 ] && socket=(-v /var/run/docker.sock:/var/run/docker.sock)
+  [ -d .git ] && hide_git=(--tmpfs /src/.git)
   MSYS_NO_PATHCONV=1 docker run --rm \
     -v "$(host_path):/src" -w /src \
+    "${hide_git[@]}" \
     -v devkit-trivy-cache:/root/.cache/trivy \
+    -e TRIVY_SKIP_VERSION_CHECK=true \
+    -e TRIVY_DISABLE_TELEMETRY=true \
     "${socket[@]}" \
     "${TRIVY_IMAGE}" "$@"
 }

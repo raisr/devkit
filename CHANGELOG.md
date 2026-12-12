@@ -55,6 +55,19 @@ that is in the git history.
   on `dotnet-legacy` add `<Compile Include="SolutionFile.cs" />` to the
   project file as well.
 
+### Fixed
+
+- **The vulnerability scan no longer reads `.git` or calls home.**
+  `scan-vulnerabilities.sh` hides `.git` from the Trivy container: seeing a
+  Git repository, `trivy fs` read the status of every file in the working
+  tree for a cache key it then threw away, which took over a minute across
+  the Docker Desktop mount on Windows with `node_modules` and `bin`/`obj`
+  present. It also switches off Trivy's version check and telemetry, so no
+  gate run reports to the vendor. The findings do not change.
+  `scan-vulnerabilities.sh` is a template, so `/devkit-sync` does not bring
+  this in: copy the `trivy()` function from `templates/scan-vulnerabilities.sh`
+  over your own.
+
 ## 2026-12-10
 
 ### Changed
