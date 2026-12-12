@@ -119,7 +119,11 @@ Outside the stacks:
   declares an interface and Infrastructure implements it with the other
   stack's Contracts. Domain and Application never see another stack.
 - **The solution file lives in the repository root**, not in `src/`. Its
-  solution folders mirror the directories under `src/`.
+  solution folders mirror the directories under `src/`: a project sits in the
+  folder named after the directories between `src/` and its project
+  directory — `src/Core/<project>/` in `/Core/`, `src/<Group>/<Stack>/<project>/`
+  in `/<Group>/<Stack>/`. `src/` itself has no folder, so a project directly
+  under `src/`, a UI, sits at the solution root. No other folder exists.
 - **Contracts is what a stack shares with its callers**: request and response
   types, messages, and the types both sides need. It exists once there is
   something to share. It references nothing but Shared.Contracts — no package

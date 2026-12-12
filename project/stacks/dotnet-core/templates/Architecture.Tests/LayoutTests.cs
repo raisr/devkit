@@ -32,6 +32,51 @@ public sealed class LayoutTests
 
             Assert.Empty(underSource);
         }
+
+        /// <summary>
+        /// <c>src/</c> itself has no folder: <c>src/Core/X/</c> belongs in
+        /// <c>/Core/</c>, not <c>/src/Core/</c>, and a UI directly under
+        /// <c>src/</c> sits at the solution root.
+        /// </summary>
+        [Fact]
+        public void Places_Every_Project_In_The_Folder_Named_After_Its_Directories()
+        {
+            var solution = SolutionTree.RootSolution(Assert.Single(SolutionTree.SolutionNames()));
+
+            var offenders = solution.Projects
+                .Where(project => project.ExpectedFolder is { } expected && project.Folder != expected)
+                .Select(project => $"{Path.GetFileNameWithoutExtension(project.Path)} in {Shown(project.Folder)}, expected {Shown(project.ExpectedFolder!)}")
+                .ToList();
+
+            Assert.Empty(offenders);
+        }
+
+        /// <summary>
+        /// A folder is allowed where a project needs it or one of the folders
+        /// below it: <c>/Modules/</c> above <c>/Modules/Echo/</c>.
+        /// </summary>
+        [Fact]
+        public void Has_No_Folder_That_Is_Not_A_Directory_Under_Src()
+        {
+            var solution = SolutionTree.RootSolution(Assert.Single(SolutionTree.SolutionNames()));
+
+            var needed = solution.Projects
+                .Select(project => project.ExpectedFolder)
+                .OfType<string>()
+                .SelectMany(SolutionFile.FolderAndParents)
+                .ToHashSet(StringComparer.Ordinal);
+
+            var offenders = solution.Folders
+                .Where(folder => !needed.Contains(folder))
+                .ToList();
+
+            Assert.Empty(offenders);
+        }
+
+        private static string Shown(string folder)
+        {
+            return folder.Length == 0 ? "the solution root" : folder;
+        }
     }
 
     public sealed class Projects
