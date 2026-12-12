@@ -62,6 +62,11 @@ but nothing forces a name.
   never touched.
 - Documentation is part of the change (`core.docs`). A change that leaves
   `docs/`, the `README.md` or `AGENTS.md` contradicting the code is not done.
+- Work that records an answered decision does so where it binds
+  (`core.decisions`). Where an ADR is required (`core.adr`), it adds the ADR,
+  its row in `docs/architecture/adr/README.md` and a link from the short
+  form in the same request. An accepted ADR is never edited: a changed
+  decision is a new ADR that supersedes it.
 
 ## 4. Changelog — `full` only
 

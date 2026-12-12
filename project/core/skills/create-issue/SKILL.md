@@ -170,6 +170,14 @@ the same draft, show and yes as a ticket.
 5. **Link it.** A ticket drafted in the same conversation that depends on the
    decision links it in its *Description*: the URL, or the file path.
 
+Once a decision is answered, the answer is recorded where it binds, in the
+request of the work that follows from it (`core.decisions`). Where an ADR is
+required (`core.adr`), that request also adds
+`docs/architecture/adr/NNNN-<slug>.md` from the template in `core.adr`, its
+row in the ADR index, and a link to it from the binding short form. The
+ticket for that work names the ADR in its *Acceptance criteria*. The decision
+record is then closed as answered, or its file deleted in that request.
+
 `DECISIONS: unset` means `.devkit/config.sh` predates the decision record.
 Say so, and that `/devkit-sync` asks for the value; file nothing until it is
 set.

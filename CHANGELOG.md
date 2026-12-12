@@ -17,6 +17,21 @@ This is a deliberate deviation from `forge.changelog`, recorded in
 The log starts on the day devkit adopted its own workflow. Everything before
 that is in the git history.
 
+## 2026-12-12
+
+### Added
+
+- **An answered decision that is hard to reverse becomes an ADR.**
+  `core.decisions` gains `core.adr`: a decision that crosses a boundary — a
+  public API, the data model, a new infrastructure component, a security
+  mechanism, hosting, the licence — is recorded as
+  `docs/architecture/adr/NNNN-<slug>.md` with *Context*, *Decision* and
+  *Consequences*, indexed in `docs/architecture/adr/README.md`. An accepted
+  ADR changes only by being superseded, so why a rule exists survives the
+  next edit of the document that states it. Nothing is required
+  retroactively; name your own examples of ADR-worthy decisions in
+  `AGENTS.md`.
+
 ## 2026-12-10
 
 ### Changed
