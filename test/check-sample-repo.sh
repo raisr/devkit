@@ -842,6 +842,12 @@ grep -qE '^TRIVY_IMAGE="[^"]+@sha256:[0-9a-f]{64}"$' \
     "${REPO}/.devkit/scan-vulnerabilities.sh" 2>/dev/null \
   && pass "the Trivy image is pinned by digest" \
   || fail "the Trivy image is not pinned by digest"
+assert_grep '[ -d .git ] && hide_git=(--tmpfs /src/.git)' .devkit/scan-vulnerabilities.sh \
+  "the Trivy container does not see .git"
+assert_grep '-e TRIVY_SKIP_VERSION_CHECK=true' .devkit/scan-vulnerabilities.sh \
+  "Trivy skips its version check"
+assert_grep '-e TRIVY_DISABLE_TELEMETRY=true' .devkit/scan-vulnerabilities.sh \
+  "Trivy sends no telemetry"
 assert_grep '.devkit/reports/' .gitignore ".devkit/reports/ is git-ignored"
 assert_grep '<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>' \
   src/Directory.Build.props "Directory.Build.props switches on NuGet lock files"
