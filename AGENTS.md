@@ -21,12 +21,12 @@ nothing to see.
 The import is ignored where the file does not exist.
 
 A skill that names a file at the repository root means the one in its pack:
-`AGENTS.core.md` is `project/core/AGENTS.core.md`, and `AGENTS.<forge>.md` is
-`project/forges/github/AGENTS.github.md`. There are no stack packs here —
-`DEVKIT_STACKS` in `.devkit/config.sh` is empty on purpose, because a stack pack
-generalised from this single repository would be a guess. The rules that are
-specific to it are in *Boundaries* below, and they move into a pack when a
-second repository needs them.
+`AGENTS.core.md` is `project/core/AGENTS.core.md`, `AGENTS.release.md` is next
+to it, and `AGENTS.<forge>.md` is `project/forges/github/AGENTS.github.md`.
+There are no stack packs here — `DEVKIT_STACKS` in `.devkit/config.sh` is empty
+on purpose, because a stack pack generalised from this single repository would
+be a guess. The rules that are specific to it are in *Boundaries* below, and
+they move into a pack when a second repository needs them.
 
 `.claude/skills` holds generated pointers at `project/core/skills`, not copies —
 see `.devkit/stubs.sh`. `maintain` is the exception: it is local to this
@@ -90,10 +90,10 @@ mistake that makes the sync annoying. When in doubt, template.
   A project records a deviation against that slug, so the slug must survive
   rewording of the text beneath it. Renaming a slug breaks every recorded
   decision that points at it — treat it as a breaking change.
-- Slug prefixes: `core.` for `AGENTS.core.md`, the pack name for a stack or
-  shared pack (`dotnet.`, `dotnet-core.`), and `forge.` for **both** forge
-  packs — a repository that moves from GitHub to GitLab keeps its deviations
-  pointing at the same rules.
+- Slug prefixes: `core.` for `AGENTS.core.md` and `AGENTS.release.md`, the pack
+  name for a stack or shared pack (`dotnet.`, `dotnet-core.`), and `forge.` for
+  **both** forge packs — a repository that moves from GitHub to GitLab keeps its
+  deviations pointing at the same rules.
 - Prescriptive voice. A rule says what must happen, not what is nice.
 - No project may be named in a rule document.
 
@@ -123,7 +123,7 @@ those packs.
 
 ## Deviations from the shared rules
 
-Rules from `AGENTS.core.md` or a forge pack that deliberately do not apply here.
+Rules from the core pack or a forge pack that deliberately do not apply here.
 
 | Rule | Deviation | Why |
 |---|---|---|

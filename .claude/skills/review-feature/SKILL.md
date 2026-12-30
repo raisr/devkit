@@ -17,6 +17,7 @@ Where it names a file at the repository root, read it from its pack instead:
 | It says | Here it is |
 |---|---|
 | `AGENTS.core.md` | `project/core/AGENTS.core.md` |
+| `AGENTS.release.md` | `project/core/AGENTS.release.md` |
 | `AGENTS.<forge>.md` | `project/forges/github/AGENTS.github.md` — this repository is on GitHub |
 
 There are no stack packs here, so `DEVKIT_STACKS` is empty and no stack rules

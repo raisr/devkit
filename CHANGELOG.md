@@ -21,6 +21,12 @@ that is in the git history.
 
 ### Changed
 
+- **The release rules moved to `AGENTS.release.md`.** They were about 30 % of
+  `AGENTS.core.md` and were loaded into every session, though they matter only
+  for release work. No rule and no slug changed, so deviations and the
+  *Releasing* section stay as they are. On the next `/devkit-sync`, take
+  `AGENTS.release.md` together with `AGENTS.core.md`, and do not add an import
+  for it: `core.git` says when to read it.
 - **`/review-feature` reports what it is unsure about.** A suspicion without a
   concrete failure used to be dropped, and a model that follows that literally
   stays silent about real defects. It is now listed last as `[unsure]`, with

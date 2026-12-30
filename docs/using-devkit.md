@@ -19,6 +19,7 @@ the forge adapter and the pack layout are for.
 
 ```
 AGENTS.core.md          rules that hold everywhere          managed
+AGENTS.release.md       release rules, read on demand       managed
 AGENTS.dotnet.md        shared .NET rules                   managed
 AGENTS.node.md          shared Node and npm rules           managed
 AGENTS.dotnet-core.md   stack rules, one per stack          managed
@@ -69,6 +70,9 @@ These are `@`-imports, not Markdown links. A link is never followed into a
 session, so turning an import into a link switches those rules off with nothing
 visible to see. If a rule seems not to apply, check this chain first.
 
+`AGENTS.release.md` is left out of the chain on purpose. It matters only for
+release work, and `AGENTS.core.md` says when to read it.
+
 ## Bootstrap
 
 Needs `git` and `bash`, nothing else. No agent, no account, no `jq`. It writes
@@ -97,6 +101,7 @@ devkit d4626e6 (2026-12-30)
 
 core
   managed   AGENTS.core.md
+  managed   AGENTS.release.md
   block     .gitattributes  [devkit:core]
   block     .editorconfig  [devkit:core]
   block     .gitignore  [devkit:core]
