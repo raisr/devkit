@@ -35,6 +35,13 @@ that is in the git history.
   entry point.** Claude Code reads `AGENTS.md` by itself where there is no
   `CLAUDE.md`. The template keeps its import, and a repository that already has
   the file has nothing to do.
+- **The `Architecture.Tests` template of `dotnet-core` uses `xunit.v3`.** NuGet
+  marks `xunit` 2.x as legacy, and it only gets security fixes. The file is a
+  template, so `/devkit-sync` does not change yours. To follow, replace the
+  `xunit` reference in `Architecture.Tests.csproj` with `xunit.v3.mtp-off` 4.0.4
+  and add `<OutputType>Exe</OutputType>`; the test code stays as it is. Plain
+  `xunit.v3` does not work here: `dotnet test` refuses to run it on the .NET 10
+  SDK and later without a setting in `global.json`.
 
 ### Fixed
 
