@@ -35,7 +35,8 @@ gate_syntax() {
 }
 
 # The sample consumer repository, built and bootstrapped from scratch, then
-# checked assertion by assertion. This is the only test devkit has.
+# checked assertion by assertion. What a bootstrap run cannot show is checked by
+# the sync, markdown and node gates below, each with its own script in test/.
 gate_fixture() {
   local out repo rc=0
   out="$(mktemp -d)"

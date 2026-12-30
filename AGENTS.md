@@ -108,8 +108,10 @@ same commit — `.devkit/gates.sh` fails when only one of them did.
 
 `core.tests` binds here too, and the fixture under `test/` is what it means: a
 change to `bootstrap.sh`, `block.awk` or `manifest.sh` without a new assertion
-in `test/check-sample-repo.sh` counts as unfinished. The fixture is the only
-test this repository has.
+in `test/check-sample-repo.sh` counts as unfinished. The other check scripts in
+`test/` cover what a bootstrap run cannot show: `check-sync.sh` the collector of
+`/devkit-sync`, `check-markdown-gates.sh` and `check-node-gates.sh` the gates of
+those packs.
 
 ## Boundaries
 

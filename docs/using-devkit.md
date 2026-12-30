@@ -88,11 +88,12 @@ Under Git Bash on Windows use `mktemp -d` exactly as shown — `$TEMP` holds a
 path with backslashes that `bash` does not resolve.
 
 ```
-devkit de6cfe0 (2026-09-14)
+devkit d4626e6 (2026-12-30)
   repository : /d/Dev/acme/Widgets
   forge      : github
   stacks     : dotnet-core
   workflow   : light
+  decisions  : discussions
 
 core
   managed   AGENTS.core.md
@@ -103,6 +104,7 @@ core
   …
   template  CLAUDE.md
   template  AGENTS.md
+  …
   template  .devkit/config.sh
   template  .devkit/scan-vulnerabilities.sh
 
@@ -111,6 +113,7 @@ shared/dotnet
   block     .editorconfig  [devkit:shared/dotnet]
   block     .gitignore  [devkit:shared/dotnet]
   managed   src/stylecop.json
+  managed   .claude/skills/review-feature/checks/dotnet.md
 
 stacks/dotnet-core
   managed   AGENTS.dotnet-core.md
@@ -120,7 +123,9 @@ stacks/dotnet-core
   template  .devkit/generate-third-party-notices.cs
   template  .devkit/third-party-notices.overrides.json
   template  .devkit/licenses/MIT.txt
-  template  .devkit/licenses/Apache-2.0.txt
+  …
+  template  src/Tests/Architecture.Tests/Architecture.Tests.csproj
+  …
 
 forges/github
   managed   AGENTS.github.md
@@ -130,11 +135,14 @@ forges/github
   written   devkit.lock.json
 
 Done. Nothing was staged or committed - review with: git -C /d/Dev/acme/Widgets status
-Note: no .sln/.slnx found - set SLN in .devkit/gates.sh yourself.
+
+Note: no .sln/.slnx found. Set the solution path yourself in:
+
+      .devkit/gates.sh
 ```
 
-The last line is the usual one in an empty repository: there is no solution to
-find yet. Fill `SLN` in `.devkit/gates.sh` once the solution exists.
+The note at the end is the usual one in an empty repository: there is no
+solution to find yet. Fill `SLN` in `.devkit/gates.sh` once the solution exists.
 
 Then review and commit yourself:
 
@@ -389,24 +397,30 @@ bash .claude/skills/devkit-sync/collect.sh
 ```
 SOURCE: https://github.com/raisr/devkit
 CLONE: /tmp/tmp.97oDGqkhIq/devkit
-UPSTREAM_COMMIT: de6cfe0
-UPSTREAM_DATE: 2026-09-14
+UPSTREAM_COMMIT: d4626e6
+UPSTREAM_DATE: 2026-12-30
 FORGE: github
 STACKS: dotnet-core
 WORKFLOW: light
+DECISIONS: discussions
 
 === packs available upstream ===
-stacks: dotnet-core dotnet-legacy markdown
+stacks: dotnet-core dotnet-legacy markdown node-tooling
 forges: github gitlab
-shared: dotnet
+shared: dotnet node
 
 === files ===
 # source|target|mode|marker|upstream|installed
-core/AGENTS.core.md|AGENTS.core.md|managed||76ce245b…|76ce245b…
+…
+core/AGENTS.core.md|AGENTS.core.md|managed||a55180a6…|a55180a6…
+…
 core/editorconfig.block|.editorconfig|block|devkit:core|2c002993…|2c002993…
-core/templates/config.sh|.devkit/config.sh|template||8d2946a8…|owned
-stacks/dotnet-core/templates/gates.sh|.devkit/gates.sh|template||4208fbaa…|owned
-forges/github/forge.sh|.devkit/forge.sh|managed||2df800d5…|2df800d5…
+…
+core/templates/config.sh|.devkit/config.sh|template||60ab49f7…|owned
+…
+stacks/dotnet-core/templates/gates.sh|.devkit/gates.sh|template||4941c23a…|owned
+…
+forges/github/forge.sh|.devkit/forge.sh|managed||ba70c928…|ba70c928…
 
 === repository state ===
 branch: main

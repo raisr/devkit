@@ -81,8 +81,8 @@ checked and what the fixture cannot prove.
 
 ## Status
 
-In use. One project has been converted with it end to end, and this repository
-runs its own workflow. Its gates run on every pull request and once a week, and
+In use. Nine repositories have been converted with it, and this one runs its
+own workflow. Its gates run on every pull request and once a week, and
 Dependabot proposes updates to the actions they run on.
 
 **devkit is its own first consumer** — of the rules and the skills, not of the
@@ -95,12 +95,12 @@ manifest entry or the forge contract has gone out of step.
 
 - Bootstrap, manifests and the block mechanism work, and are checked by the
   fixture in [test/](test/README.md).
-- The core, shared .NET, `dotnet-core` and GitHub rule documents are written and
-  in use. The `markdown` and `node-tooling` packs are written and their gates
-  are asserted, but no repository has been converted with either yet.
+- The core and GitHub rule documents and the `dotnet-core`, `markdown` and
+  `node-tooling` packs are in use.
 - Four of the five skills have run against a live project — ticket, branch,
   bootstrap, gates, commit and pull request, through `.devkit/forge.sh` rather
-  than around it. `review-feature` is new and has not yet.
+  than around it. `review-feature` has run once, on a pull request of this
+  repository and through a subagent.
 - The GitLab adapter and the `dotnet-legacy` pack have each run against a
   sample repository on GitLab — an ASP.NET Core application, and an ASP.NET MVC
   application on .NET Framework 4.8 created from the Visual Studio templates.

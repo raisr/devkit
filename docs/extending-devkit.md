@@ -32,8 +32,9 @@ They run before a commit, not after it and not in CI only
 | `sync` | `collect.sh` reports the right thing in every situation `/devkit-sync` has to judge |
 
 `fixture` builds a repository from scratch and runs `bootstrap.sh` against it
-three times, and `sync` builds a second world of its own. Tens of seconds each
-is normal, not a hang.
+three times, and `sync` builds a second world of its own. On Windows about
+three minutes for `fixture` and two for `sync` are normal, not a hang; on Linux
+the whole run takes about half a minute.
 
 `sync` covers the half of `/devkit-sync` a script can reach. The other half is
 a judgement made by reading a diff, and two of its cases have no mechanical
@@ -195,9 +196,11 @@ three files that are not installed anywhere — they do the installing.
 
 **A change to one of them without a new assertion in
 `test/check-sample-repo.sh` counts as unfinished**
-([`core.tests`](../project/core/AGENTS.core.md#tests-coretests)). The fixture
-is the only test this repository has; `test/README.md` says what it covers and
-what it cannot prove.
+([`core.tests`](../project/core/AGENTS.core.md#tests-coretests)). Three more
+scripts check what the fixture does not: `check-sync.sh`,
+`check-markdown-gates.sh` and `check-node-gates.sh`.
+[`test/README.md`](../test/README.md) says what each covers and what none of
+them can prove.
 
 ```bash
 r="$(bash test/build-sample-repo.sh)"
