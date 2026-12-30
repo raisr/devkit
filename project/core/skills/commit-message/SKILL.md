@@ -64,9 +64,9 @@ no session link — inside the repository the Git history is the provenance.
 - `auto` — show the message and carry straight on to step 5. It is still
   printed, so the user reads what went out, but nothing waits.
 
-This is the one step in the lifecycle that still asks (`core.git`): the commit
-message is the only text that reaches others under a human name without the
-agent marking, and published history is never rewritten.
+The lifecycle asks here even when everything else is agreed (`core.git`): the
+commit message is the only text that reaches others under a human name without
+the agent marking, and published history is never rewritten.
 
 ## 5. Commit and push
 

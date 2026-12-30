@@ -96,7 +96,9 @@ changes, redraft and show again.
 Write the approved body to a temporary file, then:
 
 ```bash
-. .devkit/config.sh && . .devkit/forge.sh
+. .devkit/config.sh
+[ ! -f .devkit/local.sh ] || . .devkit/local.sh
+. .devkit/forge.sh
 forge_issue_create "<type>: <summary>" "<type>" /path/to/body.md [<assignee>] [<milestone>]
 ```
 
@@ -157,7 +159,9 @@ the same draft, show and yes as a ticket.
 3. **File it** from a temporary file:
 
    ```bash
-   . .devkit/config.sh && . .devkit/forge.sh
+   . .devkit/config.sh
+   [ ! -f .devkit/local.sh ] || . .devkit/local.sh
+   . .devkit/forge.sh
    forge_decision_create "<question>?" /path/to/body.md
    ```
 

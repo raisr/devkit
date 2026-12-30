@@ -297,6 +297,26 @@ else
   pass "review-feature names no forge command directly"
 fi
 
+# Personal overrides, a forge token among them, live in .devkit/local.sh. A
+# block or script that reads config.sh without it ignores them silently, and one
+# that reads it after forge.sh reads it too late.
+unlayered="$(find "${REPO}/.claude/skills" -type f \( -name '*.md' -o -name '*.sh' \) -exec awk '
+  function report() { print where; pending = 0 }
+  FNR == 1 && pending                          { report() }
+  /^[[:space:]]*\. \.devkit\/config\.sh/        { if (pending) report()
+                                                 pending = 1; where = FILENAME ":" FNR
+                                                 if (/forge\.sh/) report()
+                                                 next }
+  pending && /\. \.devkit\/local\.sh/           { pending = 0; next }
+  pending && (/\. \.devkit\/forge\.sh/ || /^[[:space:]]*```/) { report() }
+  END                                          { if (pending) report() }
+' {} +)"
+if [ -z "${unlayered}" ]; then
+  pass "every skill that reads config.sh reads local.sh after it"
+else
+  fail "config.sh read without local.sh: ${unlayered}"
+fi
+
 # A dir target is copied into, never emptied. Bootstrap reports what the devkit
 # no longer ships, but deleting is the project's decision - so both of these
 # have to survive, whatever the report says about them.

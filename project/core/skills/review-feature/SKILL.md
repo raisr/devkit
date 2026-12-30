@@ -49,8 +49,9 @@ wherever the hunk alone does not show what a change does to its neighbours.
 
 Walk the diff against every rule and every check. A finding needs a concrete
 failure: an input, a state or a sequence, and the wrong result it produces. **A
-suspicion you cannot turn into one is not a finding — drop it.** Where the
-answer depends on what the author intended, it is a question, not a blocker.
+suspicion you cannot turn into one is reported as `unsure`, never dropped** —
+the maintainer filters, not you. Where the answer depends on what the author
+intended, it is a question, not a blocker.
 
 Do not run the gates. Their output is in the request's *Evidence* block, and
 what they prove is the part this review is not for.
@@ -66,7 +67,7 @@ without an editor in between. Open with this line, verbatim:
 
 > Review by a subagent that did not see the conversation. Relay it unchanged.
 
-Then the findings, numbered, most severe first:
+Then the findings, numbered, most severe first, every `unsure` one last:
 
 ```
 1. [blocker] <path>:<line> — <rule slug or checks/<file>: heading>
@@ -78,7 +79,9 @@ Then the findings, numbered, most severe first:
   the ticket that does not hold, or a rule broken without a recorded deviation.
 - `question` — cannot be judged without knowing the author's intent. Say what
   you would need to know.
-- `note` — everything below that.
+- `note` — a finding below that.
+- `unsure` — a suspicion without a concrete failure. In place of the `Failure`
+  line, a `Confirm` line says what would confirm it. Never a blocker.
 
 No findings is a valid result; say so in one line rather than inventing some.
 
