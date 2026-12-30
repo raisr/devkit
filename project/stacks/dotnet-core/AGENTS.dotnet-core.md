@@ -176,8 +176,11 @@ as a template. Bootstrap does not edit the solution, so it is added once by
 hand — until it is, the gate passes without running it:
 
 ```bash
-dotnet sln add src/Tests/Architecture.Tests/Architecture.Tests.csproj
+dotnet sln add -s Tests src/Tests/Architecture.Tests/Architecture.Tests.csproj
 ```
+
+`-s Tests` names the solution folder. Without it `dotnet` creates `/src/Tests/`,
+and two layout tests fail.
 
 The tests read the `.csproj` files rather than the built assemblies, because
 the compiler drops a reference the code never uses. They find the repository

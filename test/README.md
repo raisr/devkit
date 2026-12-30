@@ -45,7 +45,8 @@ rule file with no Markdown link among them, except for `AGENTS.release.md`,
 which is installed but neither imported nor reported as a missing import, the
 five skills, that `review-feature` names no forge command, that every skill
 reading `.devkit/config.sh` reads `.devkit/local.sh` after it, that the .NET
-review checks arrive with either .NET stack and not with `markdown`, that
+review checks arrive with either .NET stack and not with `markdown`, that the
+architecture tests reference `xunit.v3.mtp-off` and not the legacy `xunit`, that
 neither the dropped file nor the project's own skill was deleted, that
 `docs/architecture.md` arrives with its placeholder filled in and listed in
 `docs/README.md`, and that a second bootstrap run changes nothing — an edited

@@ -121,8 +121,11 @@ solution, so the project is added once by hand — until it is, the gate passes
 without running it:
 
 ```bash
-dotnet sln add src/Tests/Architecture.Tests/Architecture.Tests.csproj
+dotnet sln add -s Tests src/Tests/Architecture.Tests/Architecture.Tests.csproj
 ```
+
+`-s Tests` names the solution folder. Without it `dotnet` creates `/src/Tests/`,
+and two layout tests fail.
 
 Its package paths assume the solution in the repository root and NuGet's
 default `packages/` folder beside it. The tests read the `.csproj` files and

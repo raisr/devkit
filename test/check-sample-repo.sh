@@ -93,6 +93,17 @@ for f in Architecture.Tests.csproj DomainExceptions.cs LayoutTests.cs \
     || fail "src/Tests/Architecture.Tests/${f} missing"
 done
 
+# NuGet marks the package `xunit` as legacy. Its successor needs the variant
+# without Microsoft Testing Platform and an executable project: without either,
+# `dotnet test` fails on the first run in a consumer repository.
+ARCH_CSPROJ=src/Tests/Architecture.Tests/Architecture.Tests.csproj
+assert_no_grep 'Include="xunit"' "${ARCH_CSPROJ}" \
+  "the architecture tests do not reference the legacy xunit package"
+assert_grep 'Include="xunit.v3.mtp-off"' "${ARCH_CSPROJ}" \
+  "the architecture tests reference xunit.v3 without Microsoft Testing Platform"
+assert_grep '<OutputType>Exe</OutputType>' "${ARCH_CSPROJ}" \
+  "the architecture tests are an executable, as xunit.v3 requires"
+
 # The notices mechanism arrives with dotnet-core, switched off: a repository
 # that ships nothing distributable must not be held to it.
 for f in .devkit/generate-third-party-notices.cs \
