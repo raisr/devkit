@@ -53,6 +53,10 @@ that is in the git history.
   message the only stop, while it also waits for the ticket draft and for the
   approach to a change that touches more than one file. It also stages the
   files it changed itself, so the commit step no longer asks which ones belong.
+- **The command that adds `Architecture.Tests` to the solution passes its own
+  tests.** `AGENTS.dotnet-core.md` and `AGENTS.dotnet-legacy.md` left out
+  `-s Tests`, so `dotnet` created the solution folder `/src/Tests/` and two
+  layout tests failed on the first run.
 
 ## 2026-12-12
 
