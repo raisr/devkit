@@ -391,9 +391,9 @@ snapshot() {
       | sort | while IFS= read -r f; do printf '%s %s\n' "$(git hash-object "${f}")" "${f}"; done )
 }
 before="$(snapshot)"
-if report="$(bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${REPO}" \
+if bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${REPO}" \
      --forge "${DEVKIT_FORGE}" ${DEVKIT_STACKS:+$(printf -- '--stack %s ' ${DEVKIT_STACKS})} \
-     --workflow "${DEVKIT_WORKFLOW}" 2>&1)"; then
+     --workflow "${DEVKIT_WORKFLOW}" > /dev/null 2>&1; then
   after="$(snapshot)"
   if [ "${before}" = "${after}" ]; then
     pass "a second bootstrap run changes no file"
@@ -407,15 +407,28 @@ else
   fail "a second bootstrap run failed outright"
 fi
 
-# The fixture owns its rules file, so this run reports the imports it lacks.
-# The core line proves that the report was printed at all.
+# --- a rules file without imports --------------------------------------------
+#
+# In a repository of its own: the fixture's Agents.md is the same file as
+# AGENTS.md only where the file system ignores case, so only there does a run on
+# the fixture report a missing import. The core line proves that the report was
+# printed at all.
+
+head2 "a rules file without imports"
+OWN_REPO="$(mktemp -d)"
+git -C "${OWN_REPO}" init -q -b main 2>/dev/null
+printf '# Rules of the project\n' > "${OWN_REPO}/AGENTS.md"
+report="$(bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${OWN_REPO}" \
+            --forge github --workflow light 2>&1)" \
+  || fail "a bootstrap with an own AGENTS.md failed outright"
 if ! printf '%s\n' "${report}" | grep -qF '@AGENTS.core.md'; then
   fail "bootstrap does not report the missing import of AGENTS.core.md"
 elif printf '%s\n' "${report}" | grep -qF '@AGENTS.release.md'; then
   fail "bootstrap reports AGENTS.release.md as a missing import"
 else
-  pass "bootstrap does not report AGENTS.release.md as a missing import"
+  pass "bootstrap reports the missing imports, without AGENTS.release.md"
 fi
+rm -rf "${OWN_REPO}"
 
 # --- a template the project moved --------------------------------------------
 #
