@@ -364,7 +364,9 @@ Skills never call `gh` or `glab`. Everything goes through `.devkit/forge.sh`,
 which is why the same skill works on GitHub and GitLab:
 
 ```bash
-. .devkit/config.sh && . .devkit/forge.sh
+. .devkit/config.sh
+[ ! -f .devkit/local.sh ] || . .devkit/local.sh
+. .devkit/forge.sh
 forge_check                     # authenticated? which project?
 forge_issue_list_open
 forge_pr_list_open              # <number>|<branch>|<check state>|<title>

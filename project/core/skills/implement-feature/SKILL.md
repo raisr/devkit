@@ -17,7 +17,9 @@ How much of it applies is decided by `DEVKIT_WORKFLOW` in `.devkit/config.sh`:
 Read it first:
 
 ```bash
-. .devkit/config.sh && echo "${DEVKIT_WORKFLOW} / ${DEVKIT_FORGE} / ${DEVKIT_MAIN_BRANCH}"
+. .devkit/config.sh
+[ ! -f .devkit/local.sh ] || . .devkit/local.sh
+echo "${DEVKIT_WORKFLOW} / ${DEVKIT_FORGE} / ${DEVKIT_MAIN_BRANCH}"
 ```
 
 Related skills: `create-issue` (step 1), `commit-message` (step 6).
@@ -25,8 +27,12 @@ Paths are relative to the repository root.
 
 **The instruction that started this covers the whole run** (`core.git`): the
 branch, the request, the replies in the review round and deleting the branch
-afterwards happen without asking again. The one step that still stops is the
-commit message in step 6, and only while `DEVKIT_COMMIT_APPROVAL` is `ask`.
+afterwards happen without asking again. Three steps still stop for the user:
+
+- the ticket draft in step 1, when there is no ticket yet
+- the approach in step 3, when the change touches more than one file
+- the commit message in step 6, while `DEVKIT_COMMIT_APPROVAL` is `ask`
+
 Stopping anywhere else means something is genuinely unclear — say what, rather
 than asking for permission to carry on.
 
@@ -91,15 +97,26 @@ than quietly leaving it.
 
 ## 6. Commit — both modes
 
+Stage exactly the files this change touched, by name:
+
+```bash
+git add <file> <file>
+```
+
+Never `git add -A`: a change in the tree that is not part of this work stays
+out, and `commit-message` then asks about it.
+
 Invoke `commit-message`. It reads the workflow and approval modes, parses the
 ticket out of the branch, drafts in the required format, and commits and
-pushes. Under `DEVKIT_COMMIT_APPROVAL=ask` it stops for a yes first — the only
-stop in this lifecycle. Repo commits carry no AI footer.
+pushes. Under `DEVKIT_COMMIT_APPROVAL=ask` it stops for a yes first. Repo
+commits carry no AI footer.
 
 ## 7. Open the request — `full` only
 
 ```bash
-. .devkit/config.sh && . .devkit/forge.sh
+. .devkit/config.sh
+[ ! -f .devkit/local.sh ] || . .devkit/local.sh
+. .devkit/forge.sh
 forge_pr_create "${DEVKIT_MAIN_BRANCH}" "<branch>" \
   "<type>: <summary> (#<issue>)" "<type>" "${DEVKIT_ASSIGNEE}" /path/to/body.md \
   "$(forge_issue_milestone <issue>)"
@@ -126,14 +143,16 @@ Never call `gh` or `glab` directly.
 The user reviews in the request and comments there, then says to look:
 
 ```bash
-. .devkit/config.sh && . .devkit/forge.sh
+. .devkit/config.sh
+[ ! -f .devkit/local.sh ] || . .devkit/local.sh
+. .devkit/forge.sh
 forge_pr_comments <n>
 forge_pr_line_comments <n>
 ```
 
-Address **every** point, re-run the gates, commit through `commit-message`,
-push. Then reply on the request, naming the commit that resolved each point and
-signed with the same block:
+Address **every** point, re-run the gates, stage and commit as in step 6, push.
+Then reply on the request, naming the commit that resolved each point and signed
+with the same block:
 
 ```bash
 forge_pr_reply <n> /path/to/reply.md
@@ -158,7 +177,9 @@ the gates pass. After the merge, bring the ticket in line with the request
 (`forge.review`):
 
 ```bash
-. .devkit/config.sh && . .devkit/forge.sh
+. .devkit/config.sh
+[ ! -f .devkit/local.sh ] || . .devkit/local.sh
+. .devkit/forge.sh
 forge_issue_body <issue> > /path/to/issue.md
 # tick every box in /path/to/issue.md that the request body ticked -
 # the state only, never the wording of a criterion

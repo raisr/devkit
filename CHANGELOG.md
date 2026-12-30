@@ -17,6 +17,26 @@ This is a deliberate deviation from `forge.changelog`, recorded in
 The log starts on the day devkit adopted its own workflow. Everything before
 that is in the git history.
 
+## 2026-12-30
+
+### Changed
+
+- **`/review-feature` reports what it is unsure about.** A suspicion without a
+  concrete failure used to be dropped, and a model that follows that literally
+  stays silent about real defects. It is now listed last as `[unsure]`, with
+  what would confirm it, and is never a blocker.
+
+### Fixed
+
+- **Personal overrides in `.devkit/local.sh` reach every skill.** The command
+  blocks in `/implement-feature` and `/create-issue` read `.devkit/config.sh`
+  only, so an overridden assignee or a forge token set there had no effect.
+  They now read `.devkit/local.sh` after it, where it exists.
+- **`/implement-feature` names every step it stops at.** It called the commit
+  message the only stop, while it also waits for the ticket draft and for the
+  approach to a change that touches more than one file. It also stages the
+  files it changed itself, so the commit step no longer asks which ones belong.
+
 ## 2026-12-12
 
 ### Changed
