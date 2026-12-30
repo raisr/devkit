@@ -1,4 +1,4 @@
-<!-- Claude Code reads this file and follows `@` imports out of it. It is the
-     only entry point, so everything binding lives in AGENTS.md, not here. -->
+<!-- Claude Code reads this file and follows `@` imports out of it. Other agents
+     read AGENTS.md directly, so everything binding lives there, not here. -->
 
 @AGENTS.md

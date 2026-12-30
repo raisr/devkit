@@ -83,10 +83,12 @@ Then stop. The commit is the user's.
 
 ## Gotchas
 
-- `gate_fixture` builds a sample repository and runs bootstrap three times. Tens
-  of seconds is normal, not a hang.
-- The fixture is the only test this repository has. A change to `bootstrap.sh`,
-  `block.awk` or `manifest.sh` without a new assertion in
-  `test/check-sample-repo.sh` counts as unfinished (`core.tests`).
+- `gate_fixture` builds a sample repository and runs bootstrap three times. On
+  Windows it takes about three minutes and `gate_sync` about two; on Linux the
+  whole run takes about half a minute. That is normal, not a hang.
+- A change to `bootstrap.sh`, `block.awk` or `manifest.sh` without a new
+  assertion in `test/check-sample-repo.sh` counts as unfinished (`core.tests`).
+  `test/check-sync.sh`, `test/check-markdown-gates.sh` and
+  `test/check-node-gates.sh` check the collector and the gates of those packs.
 - `.devkit/config.sh` here is hand-written, not bootstrapped. `DEVKIT_STACKS` is
   empty on purpose — do not "fix" it.

@@ -25,6 +25,10 @@ that is in the git history.
   concrete failure used to be dropped, and a model that follows that literally
   stays silent about real defects. It is now listed last as `[unsure]`, with
   what would confirm it, and is never a blocker.
+- **The comment in the `CLAUDE.md` template no longer calls the file the only
+  entry point.** Claude Code reads `AGENTS.md` by itself where there is no
+  `CLAUDE.md`. The template keeps its import, and a repository that already has
+  the file has nothing to do.
 
 ### Fixed
 
