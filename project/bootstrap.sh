@@ -141,11 +141,14 @@ SOLUTION_TODO="TODO-set-the-solution-path"
 # The list is read out of the manifests rather than built from the --stack
 # flags, because a stack pack can pull in rules shared with another pack, and
 # those have to be imported too.
+#
+# AGENTS.release.md is left out on purpose: it is read for release work only,
+# and AGENTS.core.md says when. AGENTS.local.md is in the template already.
 rule_imports() {
   local pack p src target mode stem
   while IFS= read -r pack; do
     while IFS="|" read -r p src target mode; do
-      case "${target}" in AGENTS.local.md) continue ;; AGENTS.*.md) ;; *) continue ;; esac
+      case "${target}" in AGENTS.local.md|AGENTS.release.md) continue ;; AGENTS.*.md) ;; *) continue ;; esac
       stem="${target#AGENTS.}"; stem="${stem%.md}"
       case "${p}" in
         core)     printf '@%s — rules that hold in every repository\n' "${target}" ;;

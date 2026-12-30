@@ -36,7 +36,8 @@ does not exist.
 
 <!-- The release model this repository follows (core.release-models) and every
      artifact type it ships (core.release-artifacts), with what is specific to
-     it: platforms, image or package names, environments. The steps belong in
+     it: platforms, image or package names, environments. The rules are in
+     AGENTS.release.md, which is not imported on purpose. The steps belong in
      docs/releasing.md. -->
 
 ## Domain terms

@@ -38,7 +38,9 @@ wherever the hunk alone does not show what a change does to its neighbours.
 
 - The rule documents this repository vendors: `AGENTS.core.md`, every
   `AGENTS.<stack>.md` and `AGENTS.<forge>.md` at the root, and the project
-  `AGENTS.md` on top of them.
+  `AGENTS.md` on top of them. `AGENTS.release.md` is not imported: read it when
+  the diff touches a release or deployment workflow, `docs/releasing.md`, the
+  *Releasing* section of `AGENTS.md` or a changelog section cut for a version.
 - The *Deviations* table of `AGENTS.md`. **A recorded deviation is not a
   finding**: where the table says a rule does not apply, it does not.
 - Every file in the `checks/` directory next to this file. `core.md` is always

@@ -7,6 +7,7 @@
 # dir       whole directory copied; every file tracked as managed
 
 AGENTS.core.md|AGENTS.core.md|managed
+AGENTS.release.md|AGENTS.release.md|managed
 gitattributes.block|.gitattributes|block:devkit:core
 editorconfig.block|.editorconfig|block:devkit:core
 gitignore.block|.gitignore|block:devkit:core

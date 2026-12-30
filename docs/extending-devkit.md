@@ -57,21 +57,22 @@ a judgement, see [What no gate sees](#what-no-gate-sees) at the end.
 4. `bash .devkit/gates.sh`.
 
 A rule that moves between packs is a slug change too: the prefix is part of the
-identity. `core.` for `AGENTS.core.md`, the pack name for a stack or shared
-pack, and `forge.` for **both** forge packs.
+identity. `core.` for `AGENTS.core.md` and `AGENTS.release.md`, the pack name
+for a stack or shared pack, and `forge.` for **both** forge packs.
 
 ## A new release model or artifact type
 
-Both live in `AGENTS.core.md`, not in a pack: a repository picks them in the
-*Releasing* section of its own `AGENTS.md`, so there is nothing for
-`bootstrap.sh` to install.
+Both live in `AGENTS.release.md` in the core pack, not in a pack of their own: a
+repository picks them in the *Releasing* section of its own `AGENTS.md`, so
+there is nothing more for `bootstrap.sh` to install. The file is installed
+everywhere but not imported; `core.git` says when to read it.
 
 - A release model is one more paragraph in
-  [`core.release-models`](../project/core/AGENTS.core.md#release-models-corerelease-models).
+  [`core.release-models`](../project/core/AGENTS.release.md#release-models-corerelease-models).
   It says where candidates and releases are tagged and in which direction a
   fix flows.
 - An artifact type is one more `###` section under
-  [`core.release-artifacts`](../project/core/AGENTS.core.md#release-artifacts-corerelease-artifacts),
+  [`core.release-artifacts`](../project/core/AGENTS.release.md#release-artifacts-corerelease-artifacts),
   with a slug of its own, `core.release-<type>`. It says what a candidate
   publishes, what promoting means, what `latest` means where there is one, and
   what clean-up deletes.

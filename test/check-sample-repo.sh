@@ -255,6 +255,8 @@ for f in "${REPO}"/AGENTS.*.md; do
   [ -f "${f}" ] || continue
   n="$(basename "${f}")"
   [ "${n}" = "AGENTS.local.md" ] && continue
+  # Read for release work only; asserted on its own below.
+  [ "${n}" = "AGENTS.release.md" ] && continue
   if [ -n "${rules_file}" ] && grep -qF "@${n}" "${REPO}/${rules_file}"; then
     pass "${n} is imported from ${rules_file}"
   else
@@ -276,6 +278,14 @@ if [ -n "${missing}" ]; then
     printf '%s' "${missing}" | sed 's/^/          /'
   fi
 fi
+
+# The release rules are installed but not imported, so the pointer in
+# AGENTS.core.md is the only way to them.
+[ -f "${REPO}/AGENTS.release.md" ] && pass "AGENTS.release.md is installed" \
+  || fail "AGENTS.release.md missing"
+assert_grep '"path": "AGENTS.release.md", "from": "core/AGENTS.release.md", "mode": "managed"' devkit.lock.json \
+  "AGENTS.release.md is managed, says the lock file"
+assert_grep 'AGENTS.release.md' AGENTS.core.md "AGENTS.core.md points at AGENTS.release.md"
 
 # --- skills ------------------------------------------------------------------
 
@@ -396,6 +406,29 @@ if bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${REPO}" \
 else
   fail "a second bootstrap run failed outright"
 fi
+
+# --- a rules file without imports --------------------------------------------
+#
+# In a repository of its own: the fixture's Agents.md is the same file as
+# AGENTS.md only where the file system ignores case, so only there does a run on
+# the fixture report a missing import. The core line proves that the report was
+# printed at all.
+
+head2 "a rules file without imports"
+OWN_REPO="$(mktemp -d)"
+git -C "${OWN_REPO}" init -q -b main 2>/dev/null
+printf '# Rules of the project\n' > "${OWN_REPO}/AGENTS.md"
+report="$(bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${OWN_REPO}" \
+            --forge github --workflow light 2>&1)" \
+  || fail "a bootstrap with an own AGENTS.md failed outright"
+if ! printf '%s\n' "${report}" | grep -qF '@AGENTS.core.md'; then
+  fail "bootstrap does not report the missing import of AGENTS.core.md"
+elif printf '%s\n' "${report}" | grep -qF '@AGENTS.release.md'; then
+  fail "bootstrap reports AGENTS.release.md as a missing import"
+else
+  pass "bootstrap reports the missing imports, without AGENTS.release.md"
+fi
+rm -rf "${OWN_REPO}"
 
 # --- a template the project moved --------------------------------------------
 #
@@ -944,6 +977,11 @@ if bash "${DEVKIT_ROOT}/project/bootstrap.sh" --repo "${NODE_REPO}" \
       && pass "node-tooling: AGENTS.md imports ${line#@}" \
       || fail "node-tooling: AGENTS.md does not import ${line#@}"
   done
+  if grep -qF -- '@AGENTS.release.md' "${NODE_REPO}/AGENTS.md"; then
+    fail "a new AGENTS.md imports AGENTS.release.md"
+  else
+    pass "a new AGENTS.md does not import AGENTS.release.md"
+  fi
   for line in '# >>> devkit:shared/node >>>' 'save-exact=true' 'ignore-scripts=true'; do
     grep -qxF -- "${line}" "${NODE_REPO}/.npmrc" \
       && pass "node-tooling: .npmrc carries ${line}" \
