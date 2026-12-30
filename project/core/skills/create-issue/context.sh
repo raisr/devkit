@@ -51,7 +51,10 @@ done
 if [ -n "${missing}" ]; then
   echo "  MISSING:${missing}"
   echo "  create one with: forge_label_create <name> <hex colour> <description>"
-  echo "  (source .devkit/forge.sh first)"
+  echo "  after sourcing, in this order:"
+  echo "    . .devkit/config.sh"
+  echo "    [ ! -f .devkit/local.sh ] || . .devkit/local.sh"
+  echo "    . .devkit/forge.sh"
 fi
 
 echo

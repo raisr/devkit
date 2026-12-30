@@ -34,7 +34,8 @@ that is in the git history.
   They now read `.devkit/local.sh` after it, where it exists.
 - **`/implement-feature` names every step it stops at.** It called the commit
   message the only stop, while it also waits for the ticket draft and for the
-  approach to a change that touches more than one file.
+  approach to a change that touches more than one file. It also stages the
+  files it changed itself, so the commit step no longer asks which ones belong.
 
 ## 2026-12-12
 

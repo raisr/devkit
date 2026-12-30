@@ -97,6 +97,15 @@ than quietly leaving it.
 
 ## 6. Commit — both modes
 
+Stage exactly the files this change touched, by name:
+
+```bash
+git add <file> <file>
+```
+
+Never `git add -A`: a change in the tree that is not part of this work stays
+out, and `commit-message` then asks about it.
+
 Invoke `commit-message`. It reads the workflow and approval modes, parses the
 ticket out of the branch, drafts in the required format, and commits and
 pushes. Under `DEVKIT_COMMIT_APPROVAL=ask` it stops for a yes first. Repo
@@ -141,9 +150,9 @@ forge_pr_comments <n>
 forge_pr_line_comments <n>
 ```
 
-Address **every** point, re-run the gates, commit through `commit-message`,
-push. Then reply on the request, naming the commit that resolved each point and
-signed with the same block:
+Address **every** point, re-run the gates, stage and commit as in step 6, push.
+Then reply on the request, naming the commit that resolved each point and signed
+with the same block:
 
 ```bash
 forge_pr_reply <n> /path/to/reply.md

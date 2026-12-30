@@ -299,17 +299,19 @@ fi
 
 # Personal overrides, a forge token among them, live in .devkit/local.sh. A
 # block or script that reads config.sh without it ignores them silently, and one
-# that reads it after forge.sh reads it too late.
+# that reads it after forge.sh reads it too late. Both spellings of the command,
+# a leading ./ and a guard in front of it count as reading a file.
 unlayered="$(find "${REPO}/.claude/skills" -type f \( -name '*.md' -o -name '*.sh' \) -exec awk '
   function report() { print where; pending = 0 }
-  FNR == 1 && pending                          { report() }
-  /^[[:space:]]*\. \.devkit\/config\.sh/        { if (pending) report()
-                                                 pending = 1; where = FILENAME ":" FNR
-                                                 if (/forge\.sh/) report()
-                                                 next }
-  pending && /\. \.devkit\/local\.sh/           { pending = 0; next }
-  pending && (/\. \.devkit\/forge\.sh/ || /^[[:space:]]*```/) { report() }
-  END                                          { if (pending) report() }
+  function reads(name) {
+    return $0 ~ ("(^|[;&|[:space:]])([.]|source)[[:space:]]+\"?([.]/)?[.]devkit/" name "[.]sh")
+  }
+  FNR == 1 && pending { report() }
+  reads("config")     { if (pending) report()
+                        pending = 1; where = FILENAME ":" FNR }
+  pending && reads("local") { pending = 0 }
+  pending && (reads("forge") || /^[[:space:]]*```/) { report() }
+  END                 { if (pending) report() }
 ' {} +)"
 if [ -z "${unlayered}" ]; then
   pass "every skill that reads config.sh reads local.sh after it"
